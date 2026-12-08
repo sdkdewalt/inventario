@@ -1543,7 +1543,7 @@
         <div class="form-grid" style="margin-bottom: 14px;">
           <div class="field" style="grid-column: 1 / -1;">
             <label>BUSCAR</label>
-            <input type="text" id="invSearchInput" placeholder="CÓDIGO, PRODUCTO, CATEGORÍA O NOTA..." />
+            <input type="text" id="invSearchInput" placeholder="CÓDIGO, PRODUCTO, CATEGORÍA O NOTA..." autocomplete="off" />
           </div>
         </div>
 
@@ -2122,6 +2122,13 @@
       if (typeof fn === "function") await fn();
     });
 
+    function clearInventorySearch() {
+      const invInput = document.getElementById("invSearchInput");
+      if (invInput && invInput.value !== "") {
+        invInput.value = "";
+      }
+    }
+
     function switchToView(viewName) {
       document.querySelectorAll(".nav-btn").forEach((b) => {
         b.classList.toggle("active", b.dataset.view === viewName);
@@ -2132,6 +2139,8 @@
       renderAll();
       if (viewName === "vender") {
         setTimeout(() => document.getElementById("sellSearchInput").focus(), 60);
+      } else if (viewName === "inventario") {
+        setTimeout(() => document.getElementById("invSearchInput").focus(), 60);
       }
     }
 
@@ -2259,6 +2268,7 @@
       const prod = state.inventory.find((p) => p.codigo === cleanCode);
       if (!prod) return;
 
+      clearInventorySearch();
       clearPrintedTicketFlag();
       state.editingOriginalCode = prod.codigo;
       document.getElementById("surtirCardTitle").textContent = "EDITAR PRODUCTO";
@@ -2292,6 +2302,7 @@
 
     document.getElementById("btnCancelEdit").addEventListener("click", () => {
       cancelEditMode();
+      clearInventorySearch();
       switchToView("inventario");
     });
 
@@ -2733,7 +2744,10 @@
       cancelEditMode();
       renderAll();
       showToast(`+${cantidad} A ${existing.producto}`);
-      if (wasEditing) switchToView("inventario");
+      if (wasEditing) {
+        clearInventorySearch();
+        switchToView("inventario");
+      }
     });
 
     async function executeSurtirSave() {
@@ -2782,6 +2796,7 @@
           });
 
           cancelEditMode();
+          clearInventorySearch();
           renderAll();
           showToast("GUARDADO: " + codigo);
           switchToView("inventario");
@@ -2871,7 +2886,11 @@
       });
     }
 
-    function openLabelModal(code, price) {
+    function openLabelModal(code, price, fromInventory = false) {
+      if (fromInventory) {
+        clearInventorySearch();
+        renderInventory();
+      }
       document.getElementById("lblCodeInput").value = (code || getNextProductCode()).toUpperCase();
       const numPrice = typeof price === "number" ? price : parseMoneyInput(price);
       document.getElementById("lblPriceInput").value = numPrice > 0 ? formatCOP(numPrice) : "$ 0";
@@ -3007,7 +3026,7 @@
     document.getElementById("btnOpenLabelFromForm").addEventListener("click", () => {
       const code = document.getElementById("surCodigo").value || getNextProductCode();
       const price = ceilHundredCOP(parseMoneyInput(document.getElementById("surPrecio").value) || currentSuggestedPriceValue || 0);
-      openLabelModal(code, price);
+      openLabelModal(code, price, false);
     });
 
     document.getElementById("btnRefreshBarcode").addEventListener("click", renderBarcodePreview);
@@ -3015,6 +3034,11 @@
 
     document.getElementById("btnCloseLabelModal").addEventListener("click", () => {
       document.getElementById("labelModal").classList.remove("open");
+      if (document.getElementById("view-inventario").classList.contains("active")) {
+        clearInventorySearch();
+        renderInventory();
+        setTimeout(() => document.getElementById("invSearchInput").focus(), 60);
+      }
     });
 
     document.getElementById("btnPrintLabel5x3").addEventListener("click", () => {
@@ -3210,7 +3234,7 @@
                   <button class="btn btn-sm" onclick="startEditProduct('${p.codigo}')">
                     ${iconSvg("ic-edit", "lucide-sm")}<span>EDITAR</span>
                   </button>
-                  <button class="btn btn-sm" onclick="openLabelModal('${p.codigo}', ${p.precio})">
+                  <button class="btn btn-sm" onclick="openLabelModal('${p.codigo}', ${p.precio}, true)">
                     ${iconSvg("ic-tag", "lucide-sm")}<span>5×3</span>
                   </button>
                   <button class="btn btn-sm btn-ghost" onclick="deleteProduct('${p.codigo}')" title="ELIMINAR">
