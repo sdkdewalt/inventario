@@ -1,0 +1,3872 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CASA ELECTRONICA | Inventario & Comprobantes</title>
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+  <style>
+    :root {
+      --bg-main: #07090f;
+      --bg-card: #10141f;
+      --bg-elevated: #171d2c;
+      --bg-tab: #1b2234;
+      --bg-tab-hover: #242d45;
+      --bg-input: #0a0d14;
+      --border: #252f45;
+      --border-strong: #374666;
+      --text-main: #ffffff;
+      --text-muted: #b6c2d6;
+      --accent: #3b82f6;
+      --accent-bright: #60a5fa;
+      --accent-hover: #2563eb;
+      --accent-glow: rgba(59, 130, 246, 0.34);
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Inter", "Segoe UI", Arial, system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 12% 0%, rgba(59, 130, 246, 0.12), transparent 44%),
+        radial-gradient(circle at 88% 8%, rgba(37, 99, 235, 0.08), transparent 40%),
+        var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    input, textarea, select {
+      text-transform: uppercase;
+    }
+
+    .lucide {
+      width: 19px;
+      height: 19px;
+      color: #ffffff;
+      stroke: #ffffff;
+      stroke-width: 2.1;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      flex-shrink: 0;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.22s ease;
+    }
+
+    .lucide-sm {
+      width: 15px;
+      height: 15px;
+    }
+
+    .lucide-lg {
+      width: 28px;
+      height: 28px;
+      stroke-width: 2.1;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(8, 11, 18, 0.94);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, var(--accent-bright), var(--accent) 48%, #1d4ed8);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 17px;
+      letter-spacing: 0.5px;
+      box-shadow: 0 8px 24px var(--accent-glow);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .brand:hover .brand-badge {
+      transform: rotate(-4deg) scale(1.04);
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.4px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      background: #0d111a;
+      padding: 6px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+    }
+
+    .nav-btn {
+      position: relative;
+      overflow: hidden;
+      background: var(--bg-tab);
+      color: #ffffff;
+      border: 1px solid #29344d;
+      min-width: 114px;
+      min-height: 76px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition:
+        transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+        background 0.22s ease,
+        border-color 0.22s ease,
+        box-shadow 0.25s ease;
+    }
+
+    .nav-btn:hover {
+      background: var(--bg-tab-hover);
+      border-color: var(--accent-bright);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    .nav-btn:hover .lucide-lg {
+      transform: translateY(-2px) scale(1.07);
+    }
+
+    .nav-btn:active {
+      transform: scale(0.97);
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(180deg, var(--accent-bright), var(--accent) 45%, var(--accent-hover));
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.24);
+      box-shadow: 0 10px 26px var(--accent-glow);
+      transform: translateY(-1px);
+    }
+
+    .nav-btn.active::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 20%, rgba(255, 255, 255, 0.22) 50%, transparent 80%);
+      animation: navShine 2.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes navShine {
+      0% { transform: translateX(-110%); }
+      55%, 100% { transform: translateX(110%); }
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sync-pill {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 9px 14px;
+      border-radius: 12px;
+      background: var(--bg-tab);
+      border: 1px solid var(--border);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.2s ease;
+    }
+
+    .sync-pill::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--warn);
+    }
+
+    .sync-pill.online {
+      color: #ffffff;
+      border-color: rgba(59, 130, 246, 0.55);
+      background: rgba(59, 130, 246, 0.14);
+    }
+
+    .sync-pill.online::before {
+      background: #60a5fa;
+      box-shadow: 0 0 8px #60a5fa;
+      animation: pulseDot 2s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(1.25); }
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 22px 18px 68px;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+      animation: viewSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes viewSlideIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.992); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 18px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 920px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .nav-btn {
+        min-width: 94px;
+        min-height: 68px;
+        padding: 8px 10px;
+      }
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(23, 29, 44, 0.9), rgba(16, 20, 31, 0.98));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.38);
+      transition: border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .card:hover {
+      border-color: #324161;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: #ffffff;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 14px;
+    }
+
+    .field {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-muted);
+      letter-spacing: 0.4px;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      min-height: 46px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: var(--accent-bright);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .suggest-menu {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: #0d1320;
+      border: 1px solid var(--accent-bright);
+      border-radius: 12px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.65);
+      max-height: 196px;
+      overflow-y: auto;
+      display: none;
+    }
+
+    .suggest-menu.open {
+      display: block;
+      animation: popIn 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .suggest-item {
+      padding: 10px 13px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid #1a243b;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .suggest-item:last-child {
+      border-bottom: none;
+    }
+
+    .suggest-item:hover,
+    .suggest-item.active {
+      background: rgba(59, 130, 246, 0.25);
+      color: #93c5fd;
+    }
+
+    .suggest-tag {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+      letter-spacing: 0.3px;
+    }
+
+    .money-input {
+      font-weight: 800 !important;
+      letter-spacing: 0.4px;
+    }
+
+    .edit-banner {
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(96, 165, 250, 0.5);
+      color: #dbeafe;
+      border-radius: 12px;
+      padding: 12px 15px;
+      margin-bottom: 14px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .edit-banner.show {
+      display: flex;
+      animation: popIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .warranty-panel {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 15px;
+      margin-top: 12px;
+      display: none;
+    }
+
+    .warranty-panel.active {
+      display: block;
+      animation: popIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .warranty-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(59, 130, 246, 0.18);
+      border: 1px solid rgba(96, 165, 250, 0.5);
+      color: #ffffff;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .suggested-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 4px;
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    .suggested-display {
+      background: var(--bg-input);
+      border: 1px solid rgba(96, 165, 250, 0.45);
+      color: #93c5fd;
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 17px;
+      font-weight: 900;
+    }
+
+    .btn {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      border: 1px solid rgba(147, 197, 253, 0.28);
+      min-height: 46px;
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25);
+      transition:
+        transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+        background 0.2s ease,
+        box-shadow 0.24s ease,
+        border-color 0.2s ease;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: linear-gradient(180deg, #3b82f6, #2563eb);
+      border-color: rgba(191, 219, 254, 0.5);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px var(--accent-glow);
+    }
+
+    .btn:hover .lucide {
+      transform: scale(1.1);
+    }
+
+    .btn:active {
+      transform: translateY(0) scale(0.97);
+    }
+
+    .btn-primary,
+    .btn-red {
+      background: linear-gradient(180deg, var(--accent-bright), var(--accent) 55%, var(--accent-hover));
+      border-color: rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+      box-shadow: 0 6px 20px var(--accent-glow);
+    }
+
+    .btn-primary:hover,
+    .btn-red:hover {
+      background: linear-gradient(180deg, #93c5fd, var(--accent-bright) 55%, var(--accent));
+      box-shadow: 0 10px 26px rgba(59, 130, 246, 0.45);
+    }
+
+    .btn-ghost,
+    .btn-outline-red {
+      background: rgba(59, 130, 246, 0.16);
+      border: 1px solid rgba(96, 165, 250, 0.45);
+      color: #ffffff;
+      box-shadow: none;
+    }
+
+    .btn-ghost:hover,
+    .btn-outline-red:hover {
+      background: rgba(59, 130, 246, 0.28);
+      border-color: var(--accent-bright);
+    }
+
+    .btn-filter.active,
+    .btn-reinvest-filter.active {
+      background: linear-gradient(180deg, var(--accent-bright), var(--accent) 55%, var(--accent-hover));
+      border-color: rgba(255, 255, 255, 0.35);
+      box-shadow: 0 6px 18px var(--accent-glow);
+    }
+
+    .btn-sm {
+      min-height: 34px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      border-radius: 9px;
+      gap: 5px;
+    }
+
+    .action-bar-lg {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .duplicate-alert {
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(96, 165, 250, 0.55);
+      border-radius: 12px;
+      padding: 13px 15px;
+      margin-bottom: 14px;
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .duplicate-alert.show {
+      display: flex;
+      animation: popIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .duplicate-info {
+      font-size: 13px;
+      color: #e0f2fe;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .duplicate-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .filter-summary {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #dbeafe;
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      padding: 8px 12px;
+      border-radius: 10px;
+    }
+
+    .kpi-card {
+      background: linear-gradient(180deg, rgba(23, 29, 44, 0.92), rgba(16, 20, 31, 0.98));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent-bright);
+      box-shadow: 0 12px 26px rgba(37, 99, 235, 0.2);
+    }
+
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: linear-gradient(180deg, var(--accent-bright), var(--accent-hover));
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-muted);
+      letter-spacing: 0.4px;
+    }
+
+    .kpi-value {
+      font-size: 25px;
+      font-weight: 900;
+      margin-top: 6px;
+      color: #ffffff;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th {
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      font-weight: 800;
+      text-align: left;
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border);
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+      font-size: 11px;
+    }
+
+    td {
+      padding: 9px 10px;
+      border-bottom: 1px solid #1a2234;
+      vertical-align: middle;
+      font-weight: 500;
+      transition: background 0.16s ease;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: rgba(59, 130, 246, 0.06);
+    }
+
+    .inv-nowrap {
+      white-space: nowrap;
+    }
+
+    .inv-product-cell {
+      white-space: nowrap;
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .inv-actions-cell {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: nowrap;
+      white-space: nowrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: 9px;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+
+    .badge-ok {
+      background: rgba(34, 197, 94, 0.2);
+      border: 1px solid rgba(74, 222, 128, 0.45);
+      color: #ffffff;
+    }
+
+    .badge-ok .lucide {
+      stroke: #4ade80;
+    }
+
+    .badge-warn {
+      background: rgba(249, 115, 22, 0.22);
+      border: 1px solid rgba(251, 146, 60, 0.55);
+      color: #ffffff;
+    }
+
+    .badge-warn .lucide {
+      stroke: #fb923c;
+    }
+
+    .badge-out {
+      background: rgba(239, 68, 68, 0.24);
+      border: 1px solid rgba(248, 113, 113, 0.55);
+      color: #ffffff;
+    }
+
+    .badge-out .lucide {
+      stroke: #f87171;
+    }
+
+    .badge-neutral {
+      background: var(--bg-tab);
+      border: 1px solid var(--border-strong);
+      color: #ffffff;
+    }
+
+    .scanner-box {
+      background: var(--bg-input);
+      border: 1px dashed var(--accent-bright);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+      display: none;
+    }
+
+    .scanner-box.active {
+      display: block;
+      animation: popIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .client-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 12px;
+      display: none;
+    }
+
+    .client-box.active {
+      display: block;
+      animation: popIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .cart-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      animation: popIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .cart-item:last-child {
+      border-bottom: none;
+    }
+
+    .qty-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .total-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 12px;
+    }
+
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 7px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .total-final {
+      display: flex;
+      justify-content: space-between;
+      font-size: 21px;
+      font-weight: 900;
+      color: #ffffff;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      margin-top: 6px;
+    }
+
+    .total-final span:last-child {
+      color: var(--accent-bright);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 14, 0.84);
+      backdrop-filter: blur(6px);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeBackdrop 0.2s ease;
+    }
+
+    @keyframes fadeBackdrop {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal {
+      background: linear-gradient(180deg, #182032, #101522);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      max-width: 560px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 26px 64px rgba(0, 0, 0, 0.72);
+      animation: popIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .confirm-modal {
+      max-width: 440px;
+      text-align: center;
+      padding: 26px 22px;
+    }
+
+    .confirm-icon {
+      width: 62px;
+      height: 62px;
+      margin: 0 auto 14px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(96, 165, 250, 0.25), rgba(37, 99, 235, 0.22));
+      border: 1px solid rgba(96, 165, 250, 0.55);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 10px 24px var(--accent-glow);
+    }
+
+    .confirm-title {
+      font-size: 19px;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .confirm-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    .confirm-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .label-preview-stage {
+      background: #141a29;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px 16px;
+      display: grid;
+      place-items: center;
+      margin: 14px 0;
+    }
+
+    .ticket-5x3 {
+      width: 5cm;
+      height: 3cm;
+      background: #ffffff;
+      color: #000000;
+      padding: 3mm;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .ticket-inner {
+      width: 4.4cm;
+      height: 2.4cm;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.06cm;
+      overflow: hidden;
+    }
+
+    .ticket-price {
+      width: 100%;
+      font-family: "Arial", "Helvetica Neue", sans-serif;
+      font-size: 54pt;
+      font-weight: 800;
+      line-height: 0.78;
+      color: #000000;
+      letter-spacing: -0.8px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .ticket-barcode-wrap {
+      width: 100%;
+      height: 0.85cm;
+      max-height: 0.85cm;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .ticket-barcode-wrap svg {
+      width: auto;
+      height: 0.85cm;
+      max-width: 4.3cm;
+      max-height: 0.85cm;
+      display: block;
+    }
+
+    .ticket-code {
+      width: 100%;
+      font-family: "Arial", "Helvetica Neue", sans-serif;
+      font-size: 10pt;
+      font-weight: 700;
+      line-height: 1;
+      color: #000000;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 90;
+      background: linear-gradient(180deg, #1d2942, #131c30);
+      border: 1px solid var(--accent-bright);
+      color: #ffffff;
+      padding: 13px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: 0 14px 32px rgba(37, 99, 235, 0.35);
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toast.show {
+      display: inline-flex;
+      animation: popIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  </style>
+</head>
+<body>
+
+  <svg style="display:none" aria-hidden="true">
+    <symbol id="ic-cart" viewBox="0 0 24 24">
+      <circle cx="8" cy="21" r="1.5"/><circle cx="19" cy="21" r="1.5"/>
+      <path d="M2.5 3h2.2l2.7 12.2a2 2 0 0 0 2 1.6h9.6a2 2 0 0 0 1.9-1.5L22 7.5H6.2"/>
+    </symbol>
+    <symbol id="ic-download" viewBox="0 0 24 24">
+      <path d="M21 15v3.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 18.5V15"/>
+      <path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>
+    </symbol>
+    <symbol id="ic-box" viewBox="0 0 24 24">
+      <path d="M21 8.2a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8.2v7.6a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.73Z"/>
+      <path d="m3.3 7.2 8.7 5 8.7-5"/><path d="M12 22V12.2"/>
+    </symbol>
+    <symbol id="ic-trending" viewBox="0 0 24 24">
+      <path d="M22 7.5 13.5 16l-4.5-4.5L2 18.5"/>
+      <path d="M16 7.5h6v6"/>
+    </symbol>
+    <symbol id="ic-clipboard" viewBox="0 0 24 24">
+      <rect width="8" height="4" x="8" y="2.5" rx="1.2"/>
+      <path d="M16 4.5h2a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2h2"/>
+      <path d="M9.5 12h5"/><path d="M9.5 16h3.5"/>
+    </symbol>
+    <symbol id="ic-refresh" viewBox="0 0 24 24">
+      <path d="M21 12a9 9 0 0 0-15.36-6.36L3 8"/><path d="M3 3v5h5"/>
+      <path d="M3 12a9 9 0 0 0 15.36 6.36L21 16"/><path d="M16 16h5v5"/>
+    </symbol>
+    <symbol id="ic-scan" viewBox="0 0 24 24">
+      <path d="M4 8V6a2 2 0 0 1 2-2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/>
+      <path d="M20 16v2a2 2 0 0 1-2 2h-2"/><path d="M8 20H6a2 2 0 0 1-2-2v-2"/>
+      <path d="M3 12h18"/>
+    </symbol>
+    <symbol id="ic-user" viewBox="0 0 24 24">
+      <circle cx="12" cy="8" r="4"/>
+      <path d="M5 20a7 7 0 0 1 14 0"/>
+    </symbol>
+    <symbol id="ic-shield" viewBox="0 0 24 24">
+      <path d="M12 2.5 4.5 5.8v5.9c0 5.1 3.2 9.4 7.5 10.8 4.3-1.4 7.5-5.7 7.5-10.8V5.8L12 2.5Z"/>
+      <path d="m9.2 12.2 1.9 1.9 3.8-3.8"/>
+    </symbol>
+    <symbol id="ic-printer" viewBox="0 0 24 24">
+      <path d="M6 17H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/>
+      <path d="M7 9V3.5h10V9"/><rect x="6.5" y="13.5" width="11" height="7" rx="1.2"/>
+    </symbol>
+    <symbol id="ic-check" viewBox="0 0 24 24">
+      <path d="m5 12.5 4.5 4.5L19 7.5"/>
+    </symbol>
+    <symbol id="ic-trash" viewBox="0 0 24 24">
+      <path d="M3.5 6.5h17"/><path d="M8.5 6.5V4.5a1.5 1.5 0 0 1 1.5-1.5h4a1.5 1.5 0 0 1 1.5 1.5v2"/>
+      <path d="M6 6.5 7 19.5a2 2 0 0 0 2 1.8h6a2 2 0 0 0 2-1.8l1-13"/><path d="M10 11v6"/><path d="M14 11v6"/>
+    </symbol>
+    <symbol id="ic-edit" viewBox="0 0 24 24">
+      <path d="M11 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-6"/>
+      <path d="m18.5 2.5 3 3L12 15l-4 1 1-4 9.5-9.5Z"/>
+    </symbol>
+    <symbol id="ic-tag" viewBox="0 0 24 24">
+      <path d="M12.2 3H5a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l7.8 7.8a2 2 0 0 0 2.8 0l7.2-7.2a2 2 0 0 0 0-2.8l-7.8-7.8A2 2 0 0 0 12.2 3Z"/>
+      <circle cx="7.8" cy="7.8" r="1.3"/>
+    </symbol>
+    <symbol id="ic-zap" viewBox="0 0 24 24">
+      <path d="M13 2.5 4.5 13.5H12l-1 8 8.5-11H12l1-8Z"/>
+    </symbol>
+    <symbol id="ic-save" viewBox="0 0 24 24">
+      <path d="M17 3.5H5.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2V7.5l-4-4Z"/>
+      <path d="M8 3.5V9h7V3.5"/><path d="M8 20.5v-6h8v6"/>
+    </symbol>
+    <symbol id="ic-alert" viewBox="0 0 24 24">
+      <path d="M12 3.5 2.8 19.5a1.2 1.2 0 0 0 1 1.8h16.4a1.2 1.2 0 0 0 1-1.8L12 3.5Z"/>
+      <path d="M12 9.5v4.5"/><circle cx="12" cy="17.2" r="0.8" fill="currentColor"/>
+    </symbol>
+    <symbol id="ic-x-circle" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9.5"/>
+      <path d="m15 9-6 6"/><path d="m9 9 6 6"/>
+    </symbol>
+    <symbol id="ic-plus" viewBox="0 0 24 24">
+      <path d="M12 5v14"/><path d="M5 12h14"/>
+    </symbol>
+    <symbol id="ic-undo" viewBox="0 0 24 24">
+      <path d="M8.5 7.5 4 12l4.5 4.5"/><path d="M4 12h11a5 5 0 0 1 0 10h-3"/>
+    </symbol>
+    <symbol id="ic-close" viewBox="0 0 24 24">
+      <path d="M6.5 6.5 17.5 17.5"/><path d="M17.5 6.5 6.5 17.5"/>
+    </symbol>
+    <symbol id="ic-arrow-right" viewBox="0 0 24 24">
+      <path d="M4.5 12h15"/><path d="m14 6.5 5.5 5.5L14 17.5"/>
+    </symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">CE</div>
+      <div>
+        <div class="brand-title">CASA ELECTRONICA</div>
+        <div class="brand-sub">INVENTARIO • COMPROBANTES • GARANTÍAS</div>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" id="navTabs">
+      <button class="nav-btn active" data-view="vender">
+        <svg class="lucide lucide-lg"><use href="#ic-cart"/></svg>
+        <span>VENDER</span>
+      </button>
+      <button class="nav-btn" data-view="surtir">
+        <svg class="lucide lucide-lg"><use href="#ic-download"/></svg>
+        <span>SURTIR</span>
+      </button>
+      <button class="nav-btn" data-view="inventario">
+        <svg class="lucide lucide-lg"><use href="#ic-box"/></svg>
+        <span>INVENTARIO</span>
+      </button>
+      <button class="nav-btn" data-view="reinversion">
+        <svg class="lucide lucide-lg"><use href="#ic-trending"/></svg>
+        <span>REINVERSIÓN</span>
+      </button>
+      <button class="nav-btn" data-view="historial">
+        <svg class="lucide lucide-lg"><use href="#ic-clipboard"/></svg>
+        <span>HISTORIAL</span>
+      </button>
+    </nav>
+
+    <div class="top-actions">
+      <span class="sync-pill online" id="syncStatus">CONECTADO</span>
+      <button class="btn btn-sm" id="btnSync">
+        <svg class="lucide lucide-sm"><use href="#ic-refresh"/></svg>
+        <span>SINCRONIZAR</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ================= VENDER ================= -->
+    <section class="view active" id="view-vender">
+      <div class="grid-2">
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <svg class="lucide"><use href="#ic-scan"/></svg>
+                <span>BUSCAR O ESCANEAR</span>
+              </div>
+              <button class="btn btn-ghost btn-sm" id="btnToggleSellScanner">
+                <svg class="lucide lucide-sm"><use href="#ic-scan"/></svg>
+                <span>ESCANEAR</span>
+              </button>
+            </div>
+
+            <div class="form-grid">
+              <div class="field" style="grid-column: 1 / -1;">
+                <label>CÓDIGO O NOMBRE (ESCANEA O PRESIONA ENTER)</label>
+                <input type="text" id="sellSearchInput" placeholder="EJ. CE-1001, SSD KINGSTON..." autocomplete="off" />
+              </div>
+            </div>
+
+            <div class="scanner-box" id="sellScannerBox">
+              <div id="sellQrReader" style="width: 100%;"></div>
+              <div style="margin-top: 8px; display: flex; justify-content: flex-end;">
+                <button class="btn btn-sm" id="btnStopSellScanner">
+                  <svg class="lucide lucide-sm"><use href="#ic-close"/></svg>
+                  <span>CERRAR</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="table-wrap" style="margin-top: 14px;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>CÓDIGO</th>
+                    <th>PRODUCTO</th>
+                    <th>STOCK</th>
+                    <th>PRECIO</th>
+                    <th>ACCIÓN</th>
+                  </tr>
+                </thead>
+                <tbody id="sellQuickList"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <svg class="lucide"><use href="#ic-clipboard"/></svg>
+                <span>COMPROBANTE ACTUAL</span>
+              </div>
+              <span class="badge badge-neutral" id="nextInvoiceBadge">PRÓXIMO: CV-0001</span>
+            </div>
+
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+              <button class="btn btn-sm btn-ghost" id="btnToggleClientData">
+                <svg class="lucide lucide-sm"><use href="#ic-user"/></svg>
+                <span>CLIENTE</span>
+              </button>
+              <button class="btn btn-sm" id="btnToggleWarranty">
+                <svg class="lucide lucide-sm"><use href="#ic-shield"/></svg>
+                <span>GARANTÍA</span>
+              </button>
+              <span class="warranty-chip" id="warrantyActiveChip" style="display: none;"></span>
+            </div>
+
+            <div class="client-box" id="clientDataBox">
+              <div class="form-grid">
+                <div class="field">
+                  <label>NOMBRE</label>
+                  <input type="text" id="cliNombre" placeholder="NOMBRE CLIENTE" />
+                </div>
+                <div class="field">
+                  <label>NIT / CC</label>
+                  <input type="text" id="cliNit" placeholder="NIT O CC" />
+                </div>
+                <div class="field">
+                  <label>TELÉFONO</label>
+                  <input type="text" id="cliTelefono" placeholder="3000000000" />
+                </div>
+                <div class="field">
+                  <label>CORREO / DIRECCIÓN</label>
+                  <input type="text" id="cliCorreoDir" placeholder="CORREO O DIRECCIÓN" />
+                </div>
+              </div>
+            </div>
+
+            <div class="warranty-panel" id="warrantyPanel">
+              <div class="form-grid">
+                <div class="field">
+                  <label>GARANTÍA</label>
+                  <select id="warTiempo">
+                    <option value="">SIN GARANTÍA</option>
+                    <option value="15 DÍAS">15 DÍAS</option>
+                    <option value="30 DÍAS">30 DÍAS</option>
+                    <option value="3 MESES">3 MESES</option>
+                    <option value="6 MESES">6 MESES</option>
+                    <option value="1 AÑO">1 AÑO</option>
+                    <option value="OTRA">OTRA</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>DETALLE</label>
+                  <input type="text" id="warDetalle" placeholder="EJ. SOLO DEFECTO DE FÁBRICA" />
+                </div>
+              </div>
+            </div>
+
+            <div id="cartItemsContainer" style="margin-top: 12px;">
+              <p style="color: var(--text-muted); font-size: 14px; padding: 14px 0;">CARRITO VACÍO. ESCANEA O AGREGA UN PRODUCTO.</p>
+            </div>
+
+            <div class="form-grid" style="margin-top: 12px;">
+              <div class="field">
+                <label>MÉTODO DE PAGO</label>
+                <select id="sellMetodoPago">
+                  <option value="EFECTIVO">EFECTIVO</option>
+                  <option value="TRANSFERENCIA">TRANSFERENCIA</option>
+                  <option value="QR / BRE-B">QR / BRE-B</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>DESCUENTO ($ COP)</label>
+                <input type="text" inputmode="numeric" id="sellDescuento" class="auto-clear-zero money-input" value="0" />
+              </div>
+            </div>
+
+            <div class="total-box">
+              <div class="total-row">
+                <span>SUBTOTAL</span>
+                <span id="cartSubtotal">$ 0</span>
+              </div>
+              <div class="total-row">
+                <span>DESCUENTO</span>
+                <span id="cartDiscount">$ 0</span>
+              </div>
+              <div class="total-final">
+                <span>TOTAL</span>
+                <span id="cartTotal">$ 0</span>
+              </div>
+            </div>
+
+            <div class="action-bar-lg">
+              <button class="btn" id="btnClearCart">
+                <svg class="lucide lucide-sm"><use href="#ic-trash"/></svg>
+                <span>LIMPIAR</span>
+              </button>
+              <button class="btn" id="btnPrintCurrentSell">
+                <svg class="lucide lucide-sm"><use href="#ic-printer"/></svg>
+                <span>IMPRIMIR</span>
+              </button>
+              <button class="btn btn-primary" id="btnCheckout">
+                <svg class="lucide lucide-sm"><use href="#ic-check"/></svg>
+                <span>COBRAR</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SURTIR / EDITAR ================= -->
+    <section class="view" id="view-surtir">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <svg class="lucide"><use href="#ic-download"/></svg>
+            <span id="surtirCardTitle">SURTIR MERCANCÍA</span>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button class="btn btn-sm btn-ghost" id="btnToggleSurtirScanner">
+              <svg class="lucide lucide-sm"><use href="#ic-scan"/></svg>
+              <span>ESCANEAR</span>
+            </button>
+            <button class="btn btn-sm" id="btnGenAutoCode">
+              <svg class="lucide lucide-sm"><use href="#ic-zap"/></svg>
+              <span>CÓDIGO</span>
+            </button>
+            <button class="btn btn-sm btn-primary" id="btnOpenLabelFromForm">
+              <svg class="lucide lucide-sm"><use href="#ic-tag"/></svg>
+              <span>ETIQUETA 5×3</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="edit-banner" id="editModeBanner">
+          <span id="editModeText">EDITANDO PRODUCTO</span>
+          <button type="button" class="btn btn-sm" id="btnCancelEdit">
+            <svg class="lucide lucide-sm"><use href="#ic-close"/></svg>
+            <span>CANCELAR</span>
+          </button>
+        </div>
+
+        <div class="scanner-box" id="surtirScannerBox">
+          <div id="surtirQrReader" style="width: 100%;"></div>
+          <div style="margin-top: 8px; display: flex; justify-content: flex-end;">
+            <button class="btn btn-sm" id="btnStopSurtirScanner">
+              <svg class="lucide lucide-sm"><use href="#ic-close"/></svg>
+              <span>CERRAR</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="duplicate-alert" id="duplicateCodeAlert">
+          <div class="duplicate-info">
+            <svg class="lucide"><use href="#ic-alert"/></svg>
+            <span id="duplicateCodeText"></span>
+          </div>
+          <div class="duplicate-actions">
+            <button type="button" class="btn btn-sm btn-primary" id="btnUseSuggestedCode"></button>
+            <button type="button" class="btn btn-sm" id="btnAddStockToExisting">
+              <svg class="lucide lucide-sm"><use href="#ic-plus"/></svg>
+              <span>SUMAR STOCK</span>
+            </button>
+          </div>
+        </div>
+
+        <form id="surtirForm" class="form-grid" style="margin-top: 10px;">
+          <div class="field">
+            <label>CÓDIGO</label>
+            <input type="text" id="surCodigo" required placeholder="EJ. CE-1004" autocomplete="off" />
+          </div>
+          <div class="field" style="grid-column: span 2;">
+            <label>PRODUCTO</label>
+            <input type="text" id="surProducto" required placeholder="NOMBRE DEL PRODUCTO" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label>CATEGORÍA</label>
+            <input type="text" id="surCategoria" value="REPUESTOS" placeholder="CATEGORÍA" autocomplete="off" />
+            <div class="suggest-menu" id="suggestCategoriaMenu"></div>
+          </div>
+          <div class="field">
+            <label id="surCantidadLabel">CANTIDAD</label>
+            <input type="number" id="surCantidad" class="auto-clear-zero" required min="0" value="1" />
+          </div>
+          <div class="field">
+            <label>STOCK MÍNIMO</label>
+            <input type="number" id="surStockMin" class="auto-clear-zero" required min="0" value="1" />
+          </div>
+          <div class="field">
+            <label>COSTO ($ COP)</label>
+            <input type="text" inputmode="numeric" id="surCosto" class="auto-clear-zero money-input" required value="0" />
+          </div>
+
+          <div class="suggested-box">
+            <div class="field">
+              <label>% MARGEN</label>
+              <input type="number" id="surMargenPct" class="auto-select-all" min="0" max="1000" step="1" value="30" />
+            </div>
+            <div class="field">
+              <label>SUGERIDO</label>
+              <div class="suggested-display" id="surPrecioSugeridoDisplay">$ 0</div>
+            </div>
+            <div>
+              <button type="button" class="btn btn-sm btn-ghost" id="btnApplySuggestedPrice" style="width: 100%; min-height: 46px;">
+                <svg class="lucide lucide-sm"><use href="#ic-arrow-right"/></svg>
+                <span>USAR SUGERIDO</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>PRECIO VENTA ($ COP)</label>
+            <input type="text" inputmode="numeric" id="surPrecio" class="auto-clear-zero money-input" required value="0" />
+          </div>
+          <div class="field" style="grid-column: span 2;">
+            <label>NOTA</label>
+            <input type="text" id="surNota" placeholder="PROVEEDOR, COMPATIBILIDAD O NOTA" autocomplete="off" />
+            <div class="suggest-menu" id="suggestNotaMenu"></div>
+          </div>
+          <div style="grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px;">
+            <button type="submit" class="btn btn-primary" id="btnSubmitSurtir" style="min-width: 190px;">
+              <svg class="lucide lucide-sm"><use href="#ic-save"/></svg>
+              <span>GUARDAR</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ================= INVENTARIO ================= -->
+    <section class="view" id="view-inventario">
+      <div class="grid-4" style="margin-bottom: 16px;">
+        <div class="kpi-card">
+          <div class="kpi-label">CAPITAL EN STOCK (COSTO)</div>
+          <div class="kpi-value" id="kpiCapital">$ 0</div>
+          <div class="kpi-sub">INVERSIÓN ACTUAL</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">PRODUCTOS</div>
+          <div class="kpi-value" id="kpiProductos">0</div>
+          <div class="kpi-sub">REFERENCIAS ACTIVAS</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">STOCK BAJO</div>
+          <div class="kpi-value" id="kpiStockBajo" style="color: #fb923c;">0</div>
+          <div class="kpi-sub">POR REPONER</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">SIN STOCK</div>
+          <div class="kpi-value" id="kpiSinStock" style="color: #f87171;">0</div>
+          <div class="kpi-sub">EN 0 UNIDADES</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <svg class="lucide"><use href="#ic-box"/></svg>
+            <span>INVENTARIO</span>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button class="btn btn-sm btn-ghost" id="btnFilterLowStock">
+              <svg class="lucide lucide-sm"><use href="#ic-alert"/></svg>
+              <span>STOCK BAJO</span>
+            </button>
+            <button class="btn btn-sm btn-ghost" id="btnFilterOutStock">
+              <svg class="lucide lucide-sm"><use href="#ic-x-circle"/></svg>
+              <span>SIN STOCK</span>
+            </button>
+            <button class="btn btn-sm active" id="btnShowAllStock">TODOS</button>
+          </div>
+        </div>
+
+        <div class="form-grid" style="margin-bottom: 14px;">
+          <div class="field" style="grid-column: 1 / -1;">
+            <label>BUSCAR</label>
+            <input type="text" id="invSearchInput" placeholder="CÓDIGO, PRODUCTO, CATEGORÍA O NOTA..." />
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>CÓDIGO</th>
+                <th>PRODUCTO</th>
+                <th>CATEGORÍA</th>
+                <th>STOCK</th>
+                <th>MÍN</th>
+                <th>COSTO</th>
+                <th>VENTA</th>
+                <th>VALOR STOCK</th>
+                <th>NOTA</th>
+                <th>ESTADO</th>
+                <th>ACCIONES</th>
+              </tr>
+            </thead>
+            <tbody id="inventoryTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= REINVERSIÓN ================= -->
+    <section class="view" id="view-reinversion">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <svg class="lucide"><use href="#ic-trending"/></svg>
+            <span>GANANCIAS Y REINVERSIÓN POR PERÍODO</span>
+          </div>
+          <div class="filter-summary" id="reinvestPeriodSummary">
+            <span>PERÍODO: TODO EL HISTORIAL</span>
+            <span>•</span>
+            <span>0 COMPROBANTES</span>
+            <span>•</span>
+            <span>GANANCIA: $ 0</span>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="filter-pills" id="reinvestPeriodPills">
+            <button type="button" class="btn btn-sm btn-reinvest-filter active" data-period="ALL">TODOS</button>
+            <button type="button" class="btn btn-sm btn-reinvest-filter" data-period="DAY">DÍA</button>
+            <button type="button" class="btn btn-sm btn-reinvest-filter" data-period="WEEK">SEMANA</button>
+            <button type="button" class="btn btn-sm btn-reinvest-filter" data-period="MONTH">MES</button>
+            <button type="button" class="btn btn-sm btn-reinvest-filter" data-period="YEAR">AÑO</button>
+          </div>
+
+          <div class="filter-controls" id="reinvestDateControls">
+            <div class="field" style="min-width: 165px;">
+              <label>FECHA DE REFERENCIA</label>
+              <input type="date" id="reinvestRefDate" />
+            </div>
+            <button type="button" class="btn btn-sm btn-ghost" id="btnReinvestToday" style="align-self: flex-end;">
+              HOY
+            </button>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="kpi-card">
+            <div class="kpi-label">VENTAS DEL PERÍODO</div>
+            <div class="kpi-value" id="kpiVentas">$ 0</div>
+            <div class="kpi-sub" id="kpiVentasSub">COMPROBANTES ACTIVOS</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">GANANCIA / UTILIDAD NETA</div>
+            <div class="kpi-value" id="kpiUtilidad" style="color: #60a5fa;">$ 0</div>
+            <div class="kpi-sub" id="kpiUtilidadSub">DISPONIBLE PARA REINVERSIÓN</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">COMPROBANTES VÁLIDOS</div>
+            <div class="kpi-value" id="kpiComprobantesPeriodo">0</div>
+            <div class="kpi-sub" id="kpiPeriodoDetalle">TODO EL HISTORIAL</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= HISTORIAL (QUÉ SE VENDIÓ) ================= -->
+    <section class="view" id="view-historial">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <svg class="lucide"><use href="#ic-clipboard"/></svg>
+            <span>VENTAS POR PERÍODO</span>
+          </div>
+          <div class="filter-summary" id="historyPeriodSummary">
+            <span>PERÍODO: TODO EL HISTORIAL</span>
+            <span>•</span>
+            <span id="historyCountText">0 COMPROBANTES</span>
+            <span>•</span>
+            <span id="historyTotalText">$ 0</span>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="filter-pills" id="historyPeriodPills">
+            <button type="button" class="btn btn-sm btn-filter active" data-period="ALL">TODOS</button>
+            <button type="button" class="btn btn-sm btn-filter" data-period="DAY">DÍA</button>
+            <button type="button" class="btn btn-sm btn-filter" data-period="WEEK">SEMANA</button>
+            <button type="button" class="btn btn-sm btn-filter" data-period="MONTH">MES</button>
+            <button type="button" class="btn btn-sm btn-filter" data-period="YEAR">AÑO</button>
+          </div>
+
+          <div class="filter-controls" id="historyDateControls">
+            <div class="field" style="min-width: 165px;">
+              <label>FECHA DE REFERENCIA</label>
+              <input type="date" id="historyRefDate" />
+            </div>
+            <button type="button" class="btn btn-sm btn-ghost" id="btnHistoryToday" style="align-self: flex-end;">
+              HOY
+            </button>
+          </div>
+        </div>
+
+        <div class="card-header" style="margin-bottom: 10px;">
+          <div class="card-title" style="font-size: 14px;">
+            <svg class="lucide lucide-sm"><use href="#ic-cart"/></svg>
+            <span>PRODUCTOS VENDIDOS</span>
+          </div>
+        </div>
+        <div class="table-wrap" style="margin-bottom: 20px;">
+          <table>
+            <thead>
+              <tr>
+                <th>COMPROBANTE</th>
+                <th>FECHA</th>
+                <th>CÓDIGO</th>
+                <th>PRODUCTO</th>
+                <th>CANT</th>
+                <th>P. UNIT</th>
+                <th>TOTAL</th>
+                <th>ESTADO</th>
+              </tr>
+            </thead>
+            <tbody id="soldItemsTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card-header" style="margin-bottom: 10px;">
+          <div class="card-title" style="font-size: 14px;">
+            <svg class="lucide lucide-sm"><use href="#ic-clipboard"/></svg>
+            <span>COMPROBANTES DE VENTA</span>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>COMPROBANTE</th>
+                <th>FECHA</th>
+                <th>CLIENTE</th>
+                <th>GARANTÍA</th>
+                <th>PAGO</th>
+                <th>TOTAL</th>
+                <th>ESTADO</th>
+                <th>ACCIONES</th>
+              </tr>
+            </thead>
+            <tbody id="invoicesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= MODAL CONFIRMACIÓN MODERNO ================= -->
+  <div class="modal-backdrop" id="confirmModal">
+    <div class="modal confirm-modal">
+      <div class="confirm-icon" id="confirmModalIcon">
+        <svg class="lucide lucide-lg"><use href="#ic-trash"/></svg>
+      </div>
+      <div class="confirm-title" id="confirmModalTitle">ELIMINAR PRODUCTO</div>
+      <div class="confirm-desc" id="confirmModalDesc">¿CONFIRMAS QUE DESEAS ELIMINAR ESTE REGISTRO?</div>
+      <div class="confirm-actions">
+        <button type="button" class="btn btn-ghost" id="btnConfirmCancel">CANCELAR</button>
+        <button type="button" class="btn btn-primary" id="btnConfirmOk">
+          <svg class="lucide lucide-sm"><use href="#ic-trash"/></svg>
+          <span id="btnConfirmOkLabel">ELIMINAR</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL ETIQUETA 5CM x 3CM ================= -->
+  <div class="modal-backdrop" id="labelModal">
+    <div class="modal">
+      <div class="card-header">
+        <div class="card-title">
+          <svg class="lucide"><use href="#ic-tag"/></svg>
+          <span>ETIQUETA 5 CM × 3 CM</span>
+        </div>
+        <button class="btn btn-sm" id="btnCloseLabelModal">
+          <svg class="lucide lucide-sm"><use href="#ic-close"/></svg>
+        </button>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label>PRECIO</label>
+          <input type="text" inputmode="numeric" id="lblPriceInput" class="money-input" placeholder="$ 35.000" />
+        </div>
+        <div class="field">
+          <label>CÓDIGO</label>
+          <input type="text" id="lblCodeInput" placeholder="CE-1001" />
+        </div>
+      </div>
+
+      <div class="label-preview-stage">
+        <div class="ticket-5x3" id="ticketPreview">
+          <div class="ticket-inner">
+            <div class="ticket-price" id="ticketPriceText">$ 0</div>
+            <div class="ticket-barcode-wrap">
+              <svg id="ticketBarcodeSvg"></svg>
+            </div>
+            <div class="ticket-code" id="ticketCodeText">CE-0000</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 10px;">
+        <button class="btn" id="btnRefreshBarcode">
+          <svg class="lucide lucide-sm"><use href="#ic-refresh"/></svg>
+          <span>ACTUALIZAR</span>
+        </button>
+        <button class="btn btn-primary" id="btnPrintLabel5x3">
+          <svg class="lucide lucide-sm"><use href="#ic-printer"/></svg>
+          <span>IMPRIMIR</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL DEVOLUCIÓN ================= -->
+  <div class="modal-backdrop" id="returnModal">
+    <div class="modal">
+      <div class="card-header">
+        <div class="card-title">
+          <svg class="lucide"><use href="#ic-undo"/></svg>
+          <span>DEVOLUCIÓN — <span id="retInvoiceNum"></span></span>
+        </div>
+        <button class="btn btn-sm" id="btnCloseReturnModal">
+          <svg class="lucide lucide-sm"><use href="#ic-close"/></svg>
+        </button>
+      </div>
+      <div id="retItemsList" style="margin-bottom: 14px;"></div>
+      <div class="field" style="margin-bottom: 12px;">
+        <label>TIPO</label>
+        <select id="retType">
+          <option value="REINGRESO">REINGRESAR A STOCK</option>
+          <option value="CAMBIO">CAMBIO POR OTRO IGUAL</option>
+          <option value="GARANTIA">GARANTÍA (SIN REINGRESO)</option>
+        </select>
+      </div>
+      <div class="field" style="margin-bottom: 14px;">
+        <label>MOTIVO</label>
+        <input type="text" id="retReason" placeholder="MOTIVO DE LA DEVOLUCIÓN" />
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 10px;">
+        <button class="btn btn-primary" id="btnConfirmReturn">
+          <svg class="lucide lucide-sm"><use href="#ic-save"/></svg>
+          <span>GUARDAR</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastBox"></div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwughb5MyiRimJ5HjkXqP8jZm47Db3-sABTdxqyl6pRPr_-iQHRKsuV-7RfgBawfPiJ/exec";
+    const BUSINESS_NAME = "CASA ELECTRONICA";
+    const BUSINESS_PHONE = "3194500736";
+    const BUSINESS_EMAIL = "casaelectronica01@gmail.com";
+    const BUSINESS_ADDRESS = "CALLE 77AB # 86A 40";
+    const INVOICE_PREFIX = "CV-";
+    const LOGO_DRIVE_ID = "1x2-ypgTRlKYcmWTODNmge7TnIxp14xzK";
+    const LOGO_PRIMARY_URL = `https://drive.google.com/uc?export=view&id=${LOGO_DRIVE_ID}`;
+    const LOGO_FALLBACK_URL = `https://lh3.googleusercontent.com/d/${LOGO_DRIVE_ID}`;
+    const SUGGEST_STORAGE_KEY = "ce_surtir_suggestions_v1";
+
+    function getBogotaDateISO() {
+      const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "America/Bogota",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).formatToParts(new Date());
+      const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+      return `${values.year}-${values.month}-${values.day}`;
+    }
+
+    const todayISO = getBogotaDateISO();
+
+    function loadSavedSuggestions() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(SUGGEST_STORAGE_KEY) || "{}");
+        return {
+          categories: Array.isArray(raw.categories) ? raw.categories.map((s) => String(s).toUpperCase()) : ["REPUESTOS"],
+          notes: Array.isArray(raw.notes) ? raw.notes.map((s) => String(s).toUpperCase()) : []
+        };
+      } catch {
+        return { categories: ["REPUESTOS"], notes: [] };
+      }
+    }
+
+    const savedSuggestions = loadSavedSuggestions();
+
+    let state = {
+      inventory: [],
+      invoices: [],
+      invoiceDetails: [],
+      cart: [],
+      nextInvoiceNumber: `${INVOICE_PREFIX}0001`,
+      lastInvoiceNumber: null,
+      stockFilter: "ALL",
+      clientMode: false,
+      warrantyOpen: false,
+      editingOriginalCode: null,
+      reinvestPeriod: "ALL",
+      reinvestDate: todayISO,
+      historyPeriod: "ALL",
+      historyDate: todayISO,
+      recentCategories: savedSuggestions.categories,
+      recentNotes: savedSuggestions.notes,
+      printedTicketKey: null
+    };
+
+    function getCurrentSurtirTicketKey() {
+      const code = (document.getElementById("surCodigo").value || "").trim().toUpperCase();
+      const price = ceilHundredCOP(parseMoneyInput(document.getElementById("surPrecio").value) || currentSuggestedPriceValue || 0);
+      return `${code}::${price}`;
+    }
+
+    function hasCurrentTicketBeenPrinted() {
+      if (!state.printedTicketKey) return false;
+      const currentKey = getCurrentSurtirTicketKey();
+      const currentCode = (document.getElementById("surCodigo").value || "").trim().toUpperCase();
+      const [printedCode] = state.printedTicketKey.split("::");
+      return state.printedTicketKey === currentKey || (currentCode && printedCode === currentCode);
+    }
+
+    function markCurrentTicketPrinted() {
+      state.printedTicketKey = getCurrentSurtirTicketKey();
+    }
+
+    function clearPrintedTicketFlag() {
+      state.printedTicketKey = null;
+    }
+
+    function persistSuggestions() {
+      try {
+        localStorage.setItem(SUGGEST_STORAGE_KEY, JSON.stringify({
+          categories: state.recentCategories.slice(0, 60),
+          notes: state.recentNotes.slice(0, 80)
+        }));
+      } catch {}
+    }
+
+    function rememberSuggestion(fieldType, value) {
+      const clean = String(value || "").trim().toUpperCase();
+      if (!clean) return;
+      if (fieldType === "categoria") {
+        state.recentCategories = [clean, ...state.recentCategories.filter((x) => x !== clean)];
+      } else if (fieldType === "nota") {
+        state.recentNotes = [clean, ...state.recentNotes.filter((x) => x !== clean)];
+      }
+      persistSuggestions();
+    }
+
+    function getSuggestionCandidates(fieldType) {
+      const set = new Set();
+      if (fieldType === "categoria") {
+        state.recentCategories.forEach((v) => v && set.add(v.toUpperCase()));
+        state.inventory.forEach((p) => p.categoria && set.add(p.categoria.toUpperCase()));
+      } else if (fieldType === "nota") {
+        state.recentNotes.forEach((v) => v && set.add(v.toUpperCase()));
+        state.inventory.forEach((p) => p.nota && set.add(p.nota.toUpperCase()));
+      }
+      return Array.from(set);
+    }
+
+    function setupAutocompleteField(inputId, menuId, fieldType) {
+      const inputEl = document.getElementById(inputId);
+      const menuEl = document.getElementById(menuId);
+      if (!inputEl || !menuEl) return;
+
+      let activeIdx = -1;
+      let currentMatches = [];
+
+      function closeMenu() {
+        menuEl.classList.remove("open");
+        activeIdx = -1;
+      }
+
+      function applyMatch(val) {
+        inputEl.value = val.toUpperCase();
+        closeMenu();
+      }
+
+      function renderMatches() {
+        const query = (inputEl.value || "").trim().toUpperCase();
+        const pool = getSuggestionCandidates(fieldType);
+
+        if (!query) {
+          currentMatches = pool.slice(0, 8);
+        } else {
+          const starts = pool.filter((item) => item.startsWith(query) && item !== query);
+          const includes = pool.filter((item) => !item.startsWith(query) && item.includes(query) && item !== query);
+          currentMatches = [...starts, ...includes].slice(0, 8);
+        }
+
+        if (!currentMatches.length) {
+          closeMenu();
+          return;
+        }
+
+        activeIdx = -1;
+        menuEl.innerHTML = currentMatches.map((item, idx) => `
+          <div class="suggest-item" data-idx="${idx}">
+            <span>${item}</span>
+            <span class="suggest-tag">SUGERIDO</span>
+          </div>
+        `).join("");
+
+        menuEl.querySelectorAll(".suggest-item").forEach((el) => {
+          el.addEventListener("mousedown", (ev) => {
+            ev.preventDefault();
+            const chosen = currentMatches[parseInt(el.dataset.idx, 10)];
+            if (chosen) applyMatch(chosen);
+          });
+        });
+
+        menuEl.classList.add("open");
+      }
+
+      inputEl.addEventListener("focus", renderMatches);
+      inputEl.addEventListener("input", renderMatches);
+      inputEl.addEventListener("blur", () => {
+        setTimeout(closeMenu, 140);
+      });
+
+      inputEl.addEventListener("keydown", (e) => {
+        if (!menuEl.classList.contains("open") || !currentMatches.length) return;
+
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          activeIdx = (activeIdx + 1) % currentMatches.length;
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          activeIdx = (activeIdx - 1 + currentMatches.length) % currentMatches.length;
+        } else if (e.key === "Enter" || e.key === "Tab") {
+          const chosen = currentMatches[activeIdx >= 0 ? activeIdx : 0];
+          if (chosen && e.key === "ArrowDown" === false) {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              applyMatch(chosen);
+            } else if (activeIdx >= 0) {
+              applyMatch(chosen);
+            }
+          }
+          return;
+        } else if (e.key === "Escape") {
+          closeMenu();
+          return;
+        } else {
+          return;
+        }
+
+        menuEl.querySelectorAll(".suggest-item").forEach((el, i) => {
+          el.classList.toggle("active", i === activeIdx);
+        });
+      });
+    }
+
+    setupAutocompleteField("surCategoria", "suggestCategoriaMenu", "categoria");
+    setupAutocompleteField("surNota", "suggestNotaMenu", "nota");
+
+    let sellScanner = null;
+    let surtirScanner = null;
+    let currentReturnInvoice = null;
+    let currentSuggestedCode = "CE-1001";
+    let currentSuggestedPriceValue = 0;
+    let pendingConfirmAction = null;
+    let pendingConfirmCancelAction = null;
+
+    function iconSvg(id, sizeClass = "lucide-sm") {
+      return `<svg class="lucide ${sizeClass}" aria-hidden="true"><use href="#${id}"/></svg>`;
+    }
+
+    function ceilHundredCOP(value) {
+      const num = Number(value) || 0;
+      return Math.ceil(num / 100) * 100;
+    }
+
+    function formatDotsOnly(value) {
+      const digits = String(value ?? "").replace(/\D+/g, "");
+      if (!digits) return "";
+      return digits.replace(/^0+(?=\d)/, "").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+
+    function parseMoneyInput(value) {
+      const digits = String(value ?? "").replace(/\D+/g, "");
+      return digits ? parseInt(digits, 10) : 0;
+    }
+
+    function formatCOP(value) {
+      const rounded = ceilHundredCOP(value);
+      return "$ " + rounded.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+
+    function attachMoneyAutoDot(inputEl, { includeDollar = false, onUpdate = null } = {}) {
+      if (!inputEl) return;
+      inputEl.addEventListener("input", () => {
+        const raw = inputEl.value;
+        const dotted = formatDotsOnly(raw);
+        if (!dotted) {
+          inputEl.value = "";
+        } else {
+          inputEl.value = includeDollar ? "$ " + dotted : dotted;
+        }
+        if (typeof onUpdate === "function") onUpdate();
+      });
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toastBox");
+      toast.innerHTML = `${iconSvg("ic-check", "lucide-sm")}<span>${msg.toUpperCase()}</span>`;
+      toast.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.remove("show"), 3000);
+    }
+
+    function openConfirmModal({
+      title,
+      desc,
+      onConfirm,
+      onCancel = null,
+      cancelLabel = "CANCELAR",
+      okLabel = "ELIMINAR",
+      okIconId = "ic-trash",
+      headerIconId = "ic-trash"
+    }) {
+      document.getElementById("confirmModalIcon").innerHTML = `<svg class="lucide lucide-lg"><use href="#${headerIconId}"/></svg>`;
+      document.getElementById("confirmModalTitle").textContent = title.toUpperCase();
+      document.getElementById("confirmModalDesc").textContent = desc.toUpperCase();
+      document.getElementById("btnConfirmCancel").textContent = cancelLabel.toUpperCase();
+      document.getElementById("btnConfirmOk").innerHTML = `${iconSvg(okIconId, "lucide-sm")}<span>${okLabel.toUpperCase()}</span>`;
+      pendingConfirmAction = onConfirm;
+      pendingConfirmCancelAction = onCancel;
+      document.getElementById("confirmModal").classList.add("open");
+    }
+
+    function closeConfirmModal(runCancel = false) {
+      const cancelFn = pendingConfirmCancelAction;
+      pendingConfirmAction = null;
+      pendingConfirmCancelAction = null;
+      document.getElementById("confirmModal").classList.remove("open");
+      if (runCancel && typeof cancelFn === "function") {
+        cancelFn();
+      }
+    }
+
+    document.getElementById("btnConfirmCancel").addEventListener("click", () => closeConfirmModal(true));
+    document.getElementById("btnConfirmOk").addEventListener("click", async () => {
+      const fn = pendingConfirmAction;
+      pendingConfirmAction = null;
+      pendingConfirmCancelAction = null;
+      document.getElementById("confirmModal").classList.remove("open");
+      if (typeof fn === "function") await fn();
+    });
+
+    function switchToView(viewName) {
+      document.querySelectorAll(".nav-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.view === viewName);
+      });
+      document.querySelectorAll(".view").forEach((v) => {
+        v.classList.toggle("active", v.id === "view-" + viewName);
+      });
+      renderAll();
+      if (viewName === "vender") {
+        setTimeout(() => document.getElementById("sellSearchInput").focus(), 60);
+      }
+    }
+
+    document.querySelectorAll(".auto-clear-zero").forEach((inp) => {
+      const clearIfZero = () => {
+        if (inp.value === "0" || parseMoneyInput(inp.value) === 0) {
+          inp.value = "";
+        }
+      };
+      inp.addEventListener("focus", clearIfZero);
+      inp.addEventListener("click", clearIfZero);
+      inp.addEventListener("blur", () => {
+        if (inp.value.trim() === "") {
+          inp.value = inp.id === "surCantidad" && !state.editingOriginalCode ? "1" : "0";
+          if (inp.id === "surCosto") updateSuggestedPrice();
+          if (inp.id === "sellDescuento") updateCartTotals();
+        }
+      });
+    });
+
+    document.querySelectorAll(".auto-select-all").forEach((inp) => {
+      inp.addEventListener("focus", () => inp.select());
+      inp.addEventListener("click", () => inp.select());
+    });
+
+    function getWarrantySummary() {
+      const tiempo = (document.getElementById("warTiempo").value || "").trim().toUpperCase();
+      const detalle = (document.getElementById("warDetalle").value || "").trim().toUpperCase();
+      if (!tiempo && !detalle) return "";
+      if (tiempo === "OTRA") return detalle || "";
+      return detalle ? `${tiempo} - ${detalle}` : tiempo;
+    }
+
+    function updateWarrantyChip() {
+      const chip = document.getElementById("warrantyActiveChip");
+      const summary = getWarrantySummary();
+      if (summary) {
+        chip.style.display = "inline-flex";
+        chip.innerHTML = `${iconSvg("ic-shield", "lucide-sm")}<span>GARANTÍA: ${summary}</span>`;
+      } else {
+        chip.style.display = "none";
+        chip.innerHTML = "";
+      }
+    }
+
+    document.getElementById("btnToggleWarranty").addEventListener("click", () => {
+      state.warrantyOpen = !state.warrantyOpen;
+      document.getElementById("warrantyPanel").classList.toggle("active", state.warrantyOpen);
+      if (!state.warrantyOpen) {
+        document.getElementById("warTiempo").value = "";
+        document.getElementById("warDetalle").value = "";
+        updateWarrantyChip();
+      }
+    });
+
+    document.getElementById("warTiempo").addEventListener("change", updateWarrantyChip);
+    document.getElementById("warDetalle").addEventListener("input", updateWarrantyChip);
+
+    function getNextProductCode() {
+      let maxNum = 1000;
+      state.inventory.forEach((p) => {
+        const match = String(p.codigo || "").match(/CE-(\d+)/i);
+        if (match) {
+          const n = parseInt(match[1], 10);
+          if (n > maxNum) maxNum = n;
+        }
+      });
+      let candidate = "CE-" + (maxNum + 1);
+      while (state.inventory.some((p) => p.codigo === candidate)) {
+        maxNum += 1;
+        candidate = "CE-" + (maxNum + 1);
+      }
+      return candidate;
+    }
+
+    function checkDuplicateProductCode() {
+      const code = (document.getElementById("surCodigo").value || "").trim().toUpperCase();
+      const alertBox = document.getElementById("duplicateCodeAlert");
+      if (!code) {
+        alertBox.classList.remove("show");
+        return null;
+      }
+
+      const existing = state.inventory.find((p) => p.codigo === code);
+      if (existing && existing.codigo !== state.editingOriginalCode) {
+        currentSuggestedCode = getNextProductCode();
+        document.getElementById("duplicateCodeText").innerHTML =
+          `EL CÓDIGO <strong>${existing.codigo}</strong> YA EXISTE: <strong>${existing.producto}</strong> (STOCK: ${existing.stock}). USA <strong>${currentSuggestedCode}</strong> O SUMA STOCK.`;
+        document.getElementById("btnUseSuggestedCode").textContent = `USAR ${currentSuggestedCode}`;
+        alertBox.classList.add("show");
+        return existing;
+      } else {
+        alertBox.classList.remove("show");
+        return null;
+      }
+    }
+
+    function updateSuggestedPrice() {
+      const cost = parseMoneyInput(document.getElementById("surCosto").value);
+      const pct = Number(document.getElementById("surMargenPct").value) || 0;
+      const rawSuggested = cost * (1 + pct / 100);
+      currentSuggestedPriceValue = ceilHundredCOP(rawSuggested);
+      document.getElementById("surPrecioSugeridoDisplay").textContent = formatCOP(currentSuggestedPriceValue);
+    }
+
+    attachMoneyAutoDot(document.getElementById("surCosto"), { onUpdate: updateSuggestedPrice });
+    attachMoneyAutoDot(document.getElementById("surPrecio"));
+    attachMoneyAutoDot(document.getElementById("sellDescuento"), { onUpdate: updateCartTotals });
+    attachMoneyAutoDot(document.getElementById("lblPriceInput"), {
+      includeDollar: true,
+      onUpdate: renderBarcodePreview
+    });
+
+    document.getElementById("surMargenPct").addEventListener("input", updateSuggestedPrice);
+
+    document.getElementById("btnApplySuggestedPrice").addEventListener("click", () => {
+      updateSuggestedPrice();
+      document.getElementById("surPrecio").value = formatDotsOnly(currentSuggestedPriceValue);
+      clearPrintedTicketFlag();
+      showToast("SUGERIDO: " + formatCOP(currentSuggestedPriceValue));
+    });
+
+    function startEditProduct(codigo) {
+      const cleanCode = String(codigo || "").toUpperCase();
+      const prod = state.inventory.find((p) => p.codigo === cleanCode);
+      if (!prod) return;
+
+      clearPrintedTicketFlag();
+      state.editingOriginalCode = prod.codigo;
+      document.getElementById("surtirCardTitle").textContent = "EDITAR PRODUCTO";
+      document.getElementById("editModeBanner").classList.add("show");
+      document.getElementById("editModeText").textContent = `EDITANDO: ${prod.codigo} — ${prod.producto}`;
+      document.getElementById("surCantidadLabel").textContent = "STOCK ACTUAL";
+
+      document.getElementById("surCodigo").value = prod.codigo;
+      document.getElementById("surProducto").value = prod.producto;
+      document.getElementById("surCategoria").value = prod.categoria;
+      document.getElementById("surCantidad").value = prod.stock;
+      document.getElementById("surStockMin").value = prod.stockMin;
+      document.getElementById("surCosto").value = formatDotsOnly(prod.costo) || "0";
+      document.getElementById("surPrecio").value = formatDotsOnly(prod.precio) || "0";
+      document.getElementById("surNota").value = prod.nota || "";
+      document.getElementById("duplicateCodeAlert").classList.remove("show");
+
+      updateSuggestedPrice();
+      switchToView("surtir");
+    }
+
+    function cancelEditMode() {
+      clearPrintedTicketFlag();
+      state.editingOriginalCode = null;
+      document.getElementById("surtirCardTitle").textContent = "SURTIR MERCANCÍA";
+      document.getElementById("editModeBanner").classList.remove("show");
+      document.getElementById("surCantidadLabel").textContent = "CANTIDAD";
+      document.getElementById("surtirForm").reset();
+      resetSurtirDefaults();
+    }
+
+    document.getElementById("btnCancelEdit").addEventListener("click", () => {
+      cancelEditMode();
+      switchToView("inventario");
+    });
+
+    document.addEventListener("input", (e) => {
+      if (e.target.classList.contains("money-input")) return;
+      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") {
+        const start = e.target.selectionStart;
+        const end = e.target.selectionEnd;
+        const upper = e.target.value.toUpperCase();
+        if (e.target.value !== upper) {
+          e.target.value = upper;
+          if (e.target.type === "text" || e.target.tagName === "TEXTAREA") {
+            e.target.setSelectionRange(start, end);
+          }
+        }
+      }
+    });
+
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        switchToView(btn.dataset.view);
+      });
+    });
+
+    async function apiRequest(payload) {
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        document.getElementById("syncStatus").textContent = "SINCRONIZADO";
+        document.getElementById("syncStatus").classList.add("online");
+        return data;
+      } catch (err) {
+        document.getElementById("syncStatus").textContent = "MODO LOCAL";
+        document.getElementById("syncStatus").classList.remove("online");
+        return null;
+      }
+    }
+
+    async function syncFromSheet() {
+      showToast("SINCRONIZANDO...");
+      try {
+        const res = await fetch(SCRIPT_URL + "?action=getAll");
+        const data = await res.json();
+        if (data && Array.isArray(data.inventory)) {
+          state.inventory = data.inventory.map((item) => ({
+            codigo: String(item.CODIGO || item.codigo || "").toUpperCase(),
+            producto: String(item.PRODUCTO || item.producto || "").toUpperCase(),
+            categoria: String(item.CATEGORIA || item.categoria || "GENERAL").toUpperCase(),
+            stock: Number(item.STOCK_ACTUAL ?? item.stock ?? 0),
+            stockMin: Number(item.STOCK_MINIMO ?? item.stockMin ?? 1),
+            costo: Number(item.COSTO_COMPRA ?? item.costo ?? 0),
+            precio: Number(item.PRECIO_VENTA ?? item.precio ?? 0),
+            nota: String(item.NOTA ?? item.nota ?? "").toUpperCase()
+          }));
+          state.inventory.forEach((p) => {
+            if (p.categoria) rememberSuggestion("categoria", p.categoria);
+            if (p.nota) rememberSuggestion("nota", p.nota);
+          });
+        }
+        if (data && Array.isArray(data.invoices)) {
+          state.invoices = data.invoices;
+        }
+        if (data && Array.isArray(data.invoiceDetails)) {
+          state.invoiceDetails = data.invoiceDetails;
+        }
+        computeNextInvoiceNumber();
+        renderAll();
+        showToast("SINCRONIZADO");
+      } catch (e) {
+        computeNextInvoiceNumber();
+        renderAll();
+        showToast("MODO LOCAL");
+      }
+    }
+
+    function computeNextInvoiceNumber() {
+      let maxNum = 0;
+      state.invoices.forEach((inv) => {
+        const raw = String(inv.NRO_FACTURA || inv.nroFactura || "");
+        const match = raw.match(/(?:CV|CE)-(\d+)/i);
+        if (match) {
+          const n = parseInt(match[1], 10);
+          if (n > maxNum) maxNum = n;
+        }
+      });
+      const next = String(maxNum + 1).padStart(4, "0");
+      state.nextInvoiceNumber = INVOICE_PREFIX + next;
+      document.getElementById("nextInvoiceBadge").textContent = "PRÓXIMO: " + state.nextInvoiceNumber;
+    }
+
+    document.getElementById("btnToggleClientData").addEventListener("click", () => {
+      state.clientMode = !state.clientMode;
+      document.getElementById("clientDataBox").classList.toggle("active", state.clientMode);
+    });
+
+    function addToCart(codigo) {
+      const prod = state.inventory.find((p) => p.codigo === codigo.toUpperCase());
+      if (!prod) {
+        showToast("NO ENCONTRADO: " + codigo);
+        return false;
+      }
+      if (prod.stock <= 0) {
+        showToast("SIN STOCK: " + prod.producto);
+        return false;
+      }
+      const existing = state.cart.find((c) => c.codigo === prod.codigo);
+      if (existing) {
+        if (existing.qty + 1 > prod.stock) {
+          showToast("SIN MÁS STOCK");
+          return false;
+        }
+        existing.qty += 1;
+      } else {
+        state.cart.push({
+          codigo: prod.codigo,
+          producto: prod.producto,
+          precio: prod.precio,
+          costo: prod.costo,
+          qty: 1
+        });
+      }
+      renderCart();
+      showToast("+ " + prod.producto);
+      return true;
+    }
+
+    function changeCartQty(codigo, delta) {
+      const idx = state.cart.findIndex((c) => c.codigo === codigo);
+      if (idx === -1) return;
+      const prod = state.inventory.find((p) => p.codigo === codigo);
+      const nextQty = state.cart[idx].qty + delta;
+      if (nextQty <= 0) {
+        state.cart.splice(idx, 1);
+      } else if (prod && nextQty > prod.stock) {
+        showToast("SIN MÁS STOCK");
+        return;
+      } else {
+        state.cart[idx].qty = nextQty;
+      }
+      renderCart();
+    }
+
+    function renderCart() {
+      const container = document.getElementById("cartItemsContainer");
+      if (state.cart.length === 0) {
+        container.innerHTML = '<p style="color: var(--text-muted); font-size: 14px; padding: 14px 0;">CARRITO VACÍO. ESCANEA O AGREGA UN PRODUCTO.</p>';
+        updateCartTotals();
+        return;
+      }
+      container.innerHTML = state.cart.map((item) => `
+        <div class="cart-item">
+          <div>
+            <div style="font-weight: 800; font-size: 14px;">${item.producto}</div>
+            <div style="color: var(--text-muted); font-size: 12px; font-weight: 600;">${item.codigo} • ${formatCOP(item.precio)}</div>
+          </div>
+          <div class="qty-controls">
+            <button class="btn btn-sm" onclick="changeCartQty('${item.codigo}', -1)">-</button>
+            <span style="font-weight: 900; font-size: 15px; min-width: 24px; text-align: center;">${item.qty}</span>
+            <button class="btn btn-sm" onclick="changeCartQty('${item.codigo}', 1)">+</button>
+          </div>
+          <div style="font-weight: 900; font-size: 15px;">${formatCOP(item.precio * item.qty)}</div>
+        </div>
+      `).join("");
+      updateCartTotals();
+    }
+
+    function updateCartTotals() {
+      const subtotal = state.cart.reduce((acc, item) => acc + ceilHundredCOP(item.precio * item.qty), 0);
+      const discount = ceilHundredCOP(parseMoneyInput(document.getElementById("sellDescuento").value));
+      const total = Math.max(0, subtotal - discount);
+      document.getElementById("cartSubtotal").textContent = formatCOP(subtotal);
+      document.getElementById("cartDiscount").textContent = formatCOP(discount);
+      document.getElementById("cartTotal").textContent = formatCOP(total);
+    }
+
+    document.getElementById("btnClearCart").addEventListener("click", () => {
+      state.cart = [];
+      renderCart();
+    });
+
+    const sellSearchInputEl = document.getElementById("sellSearchInput");
+    sellSearchInputEl.addEventListener("input", () => {
+      const val = sellSearchInputEl.value.trim().toUpperCase();
+      if (val) {
+        const exact = state.inventory.find((p) => p.codigo === val);
+        if (exact) {
+          addToCart(exact.codigo);
+          sellSearchInputEl.value = "";
+          renderSellQuickList();
+          return;
+        }
+      }
+      renderSellQuickList();
+    });
+
+    sellSearchInputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        const val = sellSearchInputEl.value.trim().toUpperCase();
+        if (!val) return;
+        const exact = state.inventory.find((p) => p.codigo === val);
+        if (exact) {
+          addToCart(exact.codigo);
+          sellSearchInputEl.value = "";
+          renderSellQuickList();
+          return;
+        }
+        const partial = state.inventory.find((p) => p.producto.includes(val) || p.codigo.includes(val));
+        if (partial) {
+          addToCart(partial.codigo);
+          sellSearchInputEl.value = "";
+          renderSellQuickList();
+        } else {
+          showToast("NO ENCONTRADO");
+        }
+      }
+    });
+
+    let hwScanBuffer = "";
+    let hwScanLastTime = 0;
+    document.addEventListener("keydown", (e) => {
+      const venderActive = document.getElementById("view-vender").classList.contains("active");
+      const modalOpen = document.querySelector(".modal-backdrop.open");
+      if (!venderActive || modalOpen) return;
+
+      const activeTag = document.activeElement ? document.activeElement.tagName : "";
+      const isOtherInput = (activeTag === "INPUT" || activeTag === "TEXTAREA" || activeTag === "SELECT")
+        && document.activeElement.id !== "sellSearchInput";
+      if (isOtherInput) return;
+
+      const now = Date.now();
+      if (now - hwScanLastTime > 120) {
+        hwScanBuffer = "";
+      }
+      hwScanLastTime = now;
+
+      if (e.key === "Enter" && hwScanBuffer.length >= 2) {
+        const scanned = hwScanBuffer.trim().toUpperCase();
+        hwScanBuffer = "";
+        const match = state.inventory.find((p) => p.codigo === scanned);
+        if (match && document.activeElement.id !== "sellSearchInput") {
+          e.preventDefault();
+          addToCart(match.codigo);
+          sellSearchInputEl.value = "";
+          renderSellQuickList();
+        }
+      } else if (e.key.length === 1) {
+        hwScanBuffer += e.key.toUpperCase();
+      }
+    });
+
+    function renderSellQuickList() {
+      const q = (sellSearchInputEl.value || "").trim().toUpperCase();
+      const filtered = state.inventory.filter((p) => !q || p.codigo.includes(q) || p.producto.includes(q)).slice(0, 6);
+      document.getElementById("sellQuickList").innerHTML = filtered.length
+        ? filtered.map((p) => `
+          <tr>
+            <td class="inv-nowrap"><strong>${p.codigo}</strong></td>
+            <td class="inv-product-cell" title="${p.producto}">${p.producto}</td>
+            <td class="inv-nowrap">${p.stock}</td>
+            <td class="inv-nowrap"><strong>${formatCOP(p.precio)}</strong></td>
+            <td class="inv-nowrap">
+              <button class="btn btn-sm btn-primary" onclick="addToCart('${p.codigo}')">
+                ${iconSvg("ic-plus", "lucide-sm")}<span>AGREGAR</span>
+              </button>
+            </td>
+          </tr>
+        `).join("")
+        : `<tr><td colspan="5" style="color:var(--text-muted); text-align:center; padding:16px;">SIN PRODUCTOS EN INVENTARIO.</td></tr>`;
+    }
+
+    function buildDraftInvoicePayload() {
+      const nroFactura = state.nextInvoiceNumber;
+      const nowStr = new Date().toLocaleString("es-CO", { timeZone: "America/Bogota" });
+      const tipoVenta = state.clientMode ? "CON DATOS" : "MOSTRADOR";
+      const cliente = state.clientMode
+        ? (document.getElementById("cliNombre").value.trim() || "CLIENTE MOSTRADOR")
+        : "CLIENTE MOSTRADOR";
+      const nitCc = state.clientMode ? document.getElementById("cliNit").value.trim() : "";
+      const telefono = state.clientMode ? document.getElementById("cliTelefono").value.trim() : "";
+      const correoDir = state.clientMode ? document.getElementById("cliCorreoDir").value.trim() : "";
+      const metodoPago = document.getElementById("sellMetodoPago").value;
+      const garantia = getWarrantySummary();
+
+      const detailsRecords = state.cart.map((item) => {
+        const totalLinea = ceilHundredCOP(item.precio * item.qty);
+        const utilidadLinea = (item.precio - item.costo) * item.qty;
+        return {
+          NRO_FACTURA: nroFactura,
+          CODIGO: item.codigo,
+          PRODUCTO: item.producto,
+          CANTIDAD: item.qty,
+          PRECIO_VENTA_UNIT: item.precio,
+          COSTO_UNIT: item.costo,
+          TOTAL_LINEA: totalLinea,
+          UTILIDAD_LINEA: utilidadLinea,
+          ESTADO_ITEM: "VENDIDO"
+        };
+      });
+
+      const subtotal = detailsRecords.reduce((acc, d) => acc + d.TOTAL_LINEA, 0);
+      const descuento = ceilHundredCOP(parseMoneyInput(document.getElementById("sellDescuento").value));
+      const totalPagado = Math.max(0, subtotal - descuento);
+      const utilidadBruta = detailsRecords.reduce((acc, d) => acc + d.UTILIDAD_LINEA, 0);
+      const utilidadNeta = utilidadBruta - descuento;
+
+      const invoiceRecord = {
+        NRO_FACTURA: nroFactura,
+        FECHA_HORA: nowStr,
+        TIPO_VENTA: tipoVenta,
+        CLIENTE: cliente,
+        NIT_CC: nitCc,
+        TELEFONO: telefono,
+        CORREO_DIRECCION: correoDir,
+        GARANTIA: garantia,
+        METODO_PAGO: metodoPago,
+        SUBTOTAL: subtotal,
+        DESCUENTO: descuento,
+        TOTAL_PAGADO: totalPagado,
+        UTILIDAD_NETA: utilidadNeta,
+        ESTADO: "ACTIVA"
+      };
+
+      return { invoiceRecord, detailsRecords };
+    }
+
+    document.getElementById("btnPrintCurrentSell").addEventListener("click", () => {
+      if (state.cart.length > 0) {
+        const draft = buildDraftInvoicePayload();
+        renderPrintableInvoice(draft.invoiceRecord, draft.detailsRecords);
+      } else if (state.lastInvoiceNumber) {
+        printInvoice(state.lastInvoiceNumber);
+      } else {
+        showToast("AGREGA PRODUCTOS PARA IMPRIMIR");
+      }
+    });
+
+    document.getElementById("btnCheckout").addEventListener("click", async () => {
+      if (state.cart.length === 0) {
+        showToast("AGREGA UN PRODUCTO");
+        return;
+      }
+
+      const { invoiceRecord, detailsRecords } = buildDraftInvoicePayload();
+
+      detailsRecords.forEach((det) => {
+        const prod = state.inventory.find((p) => p.codigo === det.CODIGO);
+        if (prod) prod.stock = Math.max(0, prod.stock - det.CANTIDAD);
+      });
+
+      state.invoices.unshift(invoiceRecord);
+      state.invoiceDetails.push(...detailsRecords);
+      state.lastInvoiceNumber = invoiceRecord.NRO_FACTURA;
+
+      await apiRequest({
+        action: "createSale",
+        invoice: invoiceRecord,
+        details: detailsRecords,
+        inventory: state.inventory
+      });
+
+      state.cart = [];
+      document.getElementById("sellDescuento").value = "0";
+      document.getElementById("warTiempo").value = "";
+      document.getElementById("warDetalle").value = "";
+      updateWarrantyChip();
+
+      if (state.clientMode) {
+        document.getElementById("cliNombre").value = "";
+        document.getElementById("cliNit").value = "";
+        document.getElementById("cliTelefono").value = "";
+        document.getElementById("cliCorreoDir").value = "";
+      }
+
+      computeNextInvoiceNumber();
+      renderAll();
+      showToast("COMPROBANTE " + invoiceRecord.NRO_FACTURA + " GUARDADO");
+    });
+
+    function resetSurtirDefaults() {
+      document.getElementById("surCantidad").value = "1";
+      document.getElementById("surStockMin").value = "1";
+      document.getElementById("surMargenPct").value = "30";
+      document.getElementById("surCosto").value = "0";
+      document.getElementById("surPrecio").value = "0";
+      document.getElementById("surNota").value = "";
+      document.getElementById("duplicateCodeAlert").classList.remove("show");
+      updateSuggestedPrice();
+    }
+
+    document.getElementById("surCodigo").addEventListener("input", () => {
+      clearPrintedTicketFlag();
+      checkDuplicateProductCode();
+    });
+
+    document.getElementById("surPrecio").addEventListener("input", () => {
+      clearPrintedTicketFlag();
+    });
+
+    document.getElementById("btnGenAutoCode").addEventListener("click", () => {
+      clearPrintedTicketFlag();
+      const nextCode = getNextProductCode();
+      document.getElementById("surCodigo").value = nextCode;
+      checkDuplicateProductCode();
+      showToast("CÓDIGO: " + nextCode);
+    });
+
+    document.getElementById("btnUseSuggestedCode").addEventListener("click", () => {
+      clearPrintedTicketFlag();
+      document.getElementById("surCodigo").value = currentSuggestedCode;
+      checkDuplicateProductCode();
+    });
+
+    document.getElementById("btnAddStockToExisting").addEventListener("click", async () => {
+      const code = (document.getElementById("surCodigo").value || "").trim().toUpperCase();
+      const existing = state.inventory.find((p) => p.codigo === code);
+      if (!existing) return;
+
+      const cantidad = parseInt(document.getElementById("surCantidad").value, 10) || 1;
+      const notaInput = document.getElementById("surNota").value.trim().toUpperCase();
+
+      existing.stock += cantidad;
+      if (notaInput) {
+        existing.nota = notaInput;
+        rememberSuggestion("nota", notaInput);
+      }
+
+      await apiRequest({
+        action: "addStock",
+        product: existing,
+        inventory: state.inventory
+      });
+
+      const wasEditing = Boolean(state.editingOriginalCode);
+      cancelEditMode();
+      renderAll();
+      showToast(`+${cantidad} A ${existing.producto}`);
+      if (wasEditing) switchToView("inventario");
+    });
+
+    async function executeSurtirSave() {
+      const codigo = document.getElementById("surCodigo").value.trim().toUpperCase();
+      const producto = document.getElementById("surProducto").value.trim().toUpperCase();
+      const categoria = (document.getElementById("surCategoria").value.trim() || "GENERAL").toUpperCase();
+      const cantidad = parseInt(document.getElementById("surCantidad").value, 10) || 0;
+      const stockMinRaw = parseInt(document.getElementById("surStockMin").value, 10);
+      const validStockMin = Number.isNaN(stockMinRaw) ? 1 : stockMinRaw;
+      const costo = ceilHundredCOP(parseMoneyInput(document.getElementById("surCosto").value));
+      const precio = ceilHundredCOP(parseMoneyInput(document.getElementById("surPrecio").value));
+      const nota = (document.getElementById("surNota").value.trim() || "").toUpperCase();
+
+      rememberSuggestion("categoria", categoria);
+      if (nota) rememberSuggestion("nota", nota);
+
+      if (state.editingOriginalCode) {
+        const idx = state.inventory.findIndex((p) => p.codigo === state.editingOriginalCode);
+        if (idx !== -1) {
+          const updatedProd = {
+            codigo,
+            producto,
+            categoria,
+            stock: cantidad,
+            stockMin: validStockMin,
+            costo,
+            precio,
+            nota
+          };
+          state.inventory[idx] = updatedProd;
+
+          state.cart.forEach((c) => {
+            if (c.codigo === state.editingOriginalCode) {
+              c.codigo = codigo;
+              c.producto = producto;
+              c.precio = precio;
+              c.costo = costo;
+            }
+          });
+
+          await apiRequest({
+            action: "updateProduct",
+            previousCode: state.editingOriginalCode,
+            product: updatedProd,
+            inventory: state.inventory
+          });
+
+          cancelEditMode();
+          renderAll();
+          showToast("GUARDADO: " + codigo);
+          switchToView("inventario");
+          return;
+        }
+      }
+
+      const finalQty = Math.max(1, cantidad);
+      const prod = { codigo, producto, categoria, stock: finalQty, stockMin: validStockMin, costo, precio, nota };
+      state.inventory.push(prod);
+
+      await apiRequest({
+        action: "addStock",
+        product: prod,
+        inventory: state.inventory
+      });
+
+      clearPrintedTicketFlag();
+      document.getElementById("surtirForm").reset();
+      resetSurtirDefaults();
+      renderAll();
+      showToast("GUARDADO: " + codigo);
+    }
+
+    document.getElementById("surtirForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const codigo = document.getElementById("surCodigo").value.trim().toUpperCase();
+      const existingDuplicate = checkDuplicateProductCode();
+
+      if (existingDuplicate) {
+        showToast(`CÓDIGO ${codigo} EN USO. USA ${currentSuggestedCode}`);
+        return;
+      }
+
+      if (!hasCurrentTicketBeenPrinted()) {
+        const precio = ceilHundredCOP(parseMoneyInput(document.getElementById("surPrecio").value) || currentSuggestedPriceValue || 0);
+        openConfirmModal({
+          title: "¿DESEA IMPRIMIR EL TICKET?",
+          desc: `NO HAS IMPRESO EL TICKET 5×3 DE ${codigo || "ESTE PRODUCTO"}. SE GUARDARÁ DE TODAS FORMAS.`,
+          cancelLabel: "NO, GUARDAR",
+          okLabel: "SÍ, IMPRIMIR",
+          okIconId: "ic-printer",
+          headerIconId: "ic-printer",
+          onConfirm: async () => {
+            await executeSurtirSave();
+            openLabelModal(codigo, precio);
+          },
+          onCancel: async () => {
+            await executeSurtirSave();
+          }
+        });
+        return;
+      }
+
+      await executeSurtirSave();
+    });
+
+    function deleteProduct(codigo) {
+      const cleanCode = String(codigo || "").toUpperCase();
+      const prod = state.inventory.find((p) => p.codigo === cleanCode);
+      if (!prod) return;
+
+      openConfirmModal({
+        title: "ELIMINAR PRODUCTO",
+        desc: `SE ELIMINARÁ "${prod.producto}" (${prod.codigo}) DEL INVENTARIO.`,
+        cancelLabel: "CANCELAR",
+        okLabel: "ELIMINAR",
+        okIconId: "ic-trash",
+        headerIconId: "ic-trash",
+        onConfirm: async () => {
+          if (state.editingOriginalCode === cleanCode) {
+            cancelEditMode();
+          }
+
+          state.inventory = state.inventory.filter((p) => p.codigo !== cleanCode);
+          state.cart = state.cart.filter((c) => c.codigo !== cleanCode);
+
+          await apiRequest({
+            action: "deleteProduct",
+            codigo: cleanCode,
+            inventory: state.inventory
+          });
+
+          renderAll();
+          showToast("ELIMINADO: " + cleanCode);
+        }
+      });
+    }
+
+    function openLabelModal(code, price) {
+      document.getElementById("lblCodeInput").value = (code || getNextProductCode()).toUpperCase();
+      const numPrice = typeof price === "number" ? price : parseMoneyInput(price);
+      document.getElementById("lblPriceInput").value = numPrice > 0 ? formatCOP(numPrice) : "$ 0";
+      document.getElementById("labelModal").classList.add("open");
+      requestAnimationFrame(renderBarcodePreview);
+    }
+
+    function fitPriceFontToWidth() {
+      const priceEl = document.getElementById("ticketPriceText");
+      const innerEl = document.querySelector("#ticketPreview .ticket-inner");
+      const targetPt = 54;
+      priceEl.style.fontSize = targetPt + "pt";
+      const maxW = (innerEl ? innerEl.clientWidth : 166) - 1;
+      let currentPt = targetPt;
+      while (priceEl.scrollWidth > maxW && currentPt > 18) {
+        currentPt -= 0.5;
+        priceEl.style.fontSize = currentPt + "pt";
+      }
+    }
+
+    function renderBarcodePreview() {
+      const codeVal = (document.getElementById("lblCodeInput").value || "CE-0001").trim().toUpperCase();
+      const rawPrice = document.getElementById("lblPriceInput").value.trim();
+      const digits = parseMoneyInput(rawPrice);
+      const priceVal = digits > 0 ? formatCOP(digits) : (rawPrice.toUpperCase() || "$ 0");
+
+      document.getElementById("ticketPriceText").textContent = priceVal;
+      document.getElementById("ticketCodeText").textContent = codeVal;
+      fitPriceFontToWidth();
+
+      try {
+        JsBarcode("#ticketBarcodeSvg", codeVal, {
+          format: "CODE128",
+          displayValue: false,
+          margin: 0,
+          width: 1.6,
+          height: 28,
+          lineColor: "#000000",
+          background: "#ffffff"
+        });
+      } catch (e) {
+        showToast("CÓDIGO INVÁLIDO");
+      }
+    }
+
+    function buildBarcodeSvgMarkup(codeVal) {
+      const tempSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      JsBarcode(tempSvg, codeVal, {
+        format: "CODE128",
+        displayValue: false,
+        margin: 0,
+        width: 1.6,
+        height: 28,
+        lineColor: "#000000",
+        background: "#ffffff"
+      });
+      return tempSvg.outerHTML;
+    }
+
+    function openCleanPrintWindow(title, bodyHtml, extraCss = "") {
+      const win = window.open("", "_blank", "width=820,height=640");
+      if (!win) {
+        showToast("PERMITE VENTANAS EMERGENTES PARA IMPRIMIR");
+        return;
+      }
+
+      win.document.open();
+      win.document.write(`<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>${title}</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Arial", "Helvetica Neue", sans-serif;
+    }
+    html, body {
+      background: #ffffff;
+      color: #000000;
+    }
+    ${extraCss}
+    @page {
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  ${bodyHtml}
+  <script>
+    (function () {
+      let triggered = false;
+      function goPrint() {
+        if (triggered) return;
+        triggered = true;
+        setTimeout(function () {
+          window.focus();
+          window.print();
+          setTimeout(function () {
+            try { window.close(); } catch (e) {}
+          }, 400);
+        }, 120);
+      }
+
+      const imgs = Array.from(document.images || []);
+      if (imgs.length === 0) {
+        if (document.readyState === "complete") goPrint();
+        else window.addEventListener("load", goPrint, { once: true });
+      } else {
+        let pending = imgs.length;
+        const doneOne = () => {
+          pending -= 1;
+          if (pending <= 0) goPrint();
+        };
+        imgs.forEach((img) => {
+          if (img.complete) doneOne();
+          else {
+            img.addEventListener("load", doneOne, { once: true });
+            img.addEventListener("error", doneOne, { once: true });
+          }
+        });
+        setTimeout(goPrint, 1600);
+      }
+    })();
+  <\/script>
+</body>
+</html>`);
+      win.document.close();
+    }
+
+    document.getElementById("btnOpenLabelFromForm").addEventListener("click", () => {
+      const code = document.getElementById("surCodigo").value || getNextProductCode();
+      const price = ceilHundredCOP(parseMoneyInput(document.getElementById("surPrecio").value) || currentSuggestedPriceValue || 0);
+      openLabelModal(code, price);
+    });
+
+    document.getElementById("btnRefreshBarcode").addEventListener("click", renderBarcodePreview);
+    document.getElementById("lblCodeInput").addEventListener("input", renderBarcodePreview);
+
+    document.getElementById("btnCloseLabelModal").addEventListener("click", () => {
+      document.getElementById("labelModal").classList.remove("open");
+    });
+
+    document.getElementById("btnPrintLabel5x3").addEventListener("click", () => {
+      renderBarcodePreview();
+      const codeVal = (document.getElementById("lblCodeInput").value || "CE-0001").trim().toUpperCase();
+      const rawPrice = document.getElementById("lblPriceInput").value.trim();
+      const digits = parseMoneyInput(rawPrice);
+      const priceVal = digits > 0 ? formatCOP(digits) : (rawPrice.toUpperCase() || "$ 0");
+      const currentFontSize = document.getElementById("ticketPriceText").style.fontSize || "54pt";
+
+      let barcodeMarkup = "";
+      try {
+        barcodeMarkup = buildBarcodeSvgMarkup(codeVal);
+      } catch (e) {
+        showToast("CÓDIGO INVÁLIDO");
+        return;
+      }
+
+      const labelCss = `
+        @page {
+          size: 5cm 3cm;
+          margin: 0;
+        }
+        body {
+          width: 5cm;
+          height: 3cm;
+          overflow: hidden;
+        }
+        .ticket-5x3 {
+          width: 5cm;
+          height: 3cm;
+          background: #ffffff;
+          color: #000000;
+          padding: 3mm;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          text-align: center;
+          overflow: hidden;
+          page-break-inside: avoid;
+          break-inside: avoid;
+        }
+        .ticket-inner {
+          width: 4.4cm;
+          height: 2.4cm;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: space-between;
+          gap: 0.06cm;
+          overflow: hidden;
+        }
+        .ticket-price {
+          width: 100%;
+          font-family: "Arial", "Helvetica Neue", sans-serif;
+          font-size: ${currentFontSize};
+          font-weight: 800;
+          line-height: 0.78;
+          color: #000000;
+          letter-spacing: -0.8px;
+          white-space: nowrap;
+          flex-shrink: 0;
+        }
+        .ticket-barcode-wrap {
+          width: 100%;
+          height: 0.85cm;
+          max-height: 0.85cm;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          overflow: hidden;
+          flex-shrink: 0;
+        }
+        .ticket-barcode-wrap svg {
+          width: auto;
+          height: 0.85cm;
+          max-width: 4.3cm;
+          max-height: 0.85cm;
+          display: block;
+        }
+        .ticket-code {
+          width: 100%;
+          font-family: "Arial", "Helvetica Neue", sans-serif;
+          font-size: 10pt;
+          font-weight: 700;
+          line-height: 1;
+          color: #000000;
+          letter-spacing: 0.4px;
+          white-space: nowrap;
+          flex-shrink: 0;
+        }
+      `;
+
+      const labelHtml = `
+        <div class="ticket-5x3">
+          <div class="ticket-inner">
+            <div class="ticket-price">${priceVal}</div>
+            <div class="ticket-barcode-wrap">${barcodeMarkup}</div>
+            <div class="ticket-code">${codeVal}</div>
+          </div>
+        </div>
+      `;
+
+      markCurrentTicketPrinted();
+      openCleanPrintWindow("ETIQUETA " + codeVal, labelHtml, labelCss);
+    });
+
+    function setStockFilter(mode) {
+      state.stockFilter = mode;
+      document.getElementById("btnFilterLowStock").classList.toggle("active", mode === "LOW");
+      document.getElementById("btnFilterOutStock").classList.toggle("active", mode === "OUT");
+      document.getElementById("btnShowAllStock").classList.toggle("active", mode === "ALL");
+      renderInventory();
+    }
+
+    document.getElementById("btnFilterLowStock").addEventListener("click", () => setStockFilter("LOW"));
+    document.getElementById("btnFilterOutStock").addEventListener("click", () => setStockFilter("OUT"));
+    document.getElementById("btnShowAllStock").addEventListener("click", () => setStockFilter("ALL"));
+
+    document.getElementById("invSearchInput").addEventListener("input", renderInventory);
+
+    function getStockStatusInfo(p) {
+      const stock = Number(p.stock) || 0;
+      const stockMin = Number(p.stockMin) || 0;
+      if (stock <= 0) {
+        return {
+          key: "OUT",
+          badgeClass: "badge-out",
+          iconId: "ic-x-circle",
+          label: "SIN STOCK"
+        };
+      }
+      if (stock <= stockMin) {
+        return {
+          key: "LOW",
+          badgeClass: "badge-warn",
+          iconId: "ic-alert",
+          label: "BAJO"
+        };
+      }
+      return {
+        key: "OK",
+        badgeClass: "badge-ok",
+        iconId: "ic-check",
+        label: "OK"
+      };
+    }
+
+    function renderInventory() {
+      const capital = state.inventory.reduce((acc, p) => acc + ceilHundredCOP(p.stock * p.costo), 0);
+      const stockBajoCount = state.inventory.filter((p) => getStockStatusInfo(p).key === "LOW").length;
+      const sinStockCount = state.inventory.filter((p) => getStockStatusInfo(p).key === "OUT").length;
+
+      document.getElementById("kpiCapital").textContent = formatCOP(capital);
+      document.getElementById("kpiProductos").textContent = state.inventory.length;
+      document.getElementById("kpiStockBajo").textContent = stockBajoCount;
+      document.getElementById("kpiSinStock").textContent = sinStockCount;
+
+      const q = (document.getElementById("invSearchInput").value || "").trim().toUpperCase();
+      const tbody = document.getElementById("inventoryTableBody");
+
+      const list = state.inventory.filter((p) => {
+        const stKey = getStockStatusInfo(p).key;
+        if (state.stockFilter === "OUT" && stKey !== "OUT") return false;
+        if (state.stockFilter === "LOW" && stKey !== "LOW") return false;
+        if (!q) return true;
+        return p.codigo.includes(q) || p.producto.includes(q) || p.categoria.includes(q) || (p.nota || "").includes(q);
+      });
+
+      tbody.innerHTML = list.length
+        ? list.map((p) => {
+          const status = getStockStatusInfo(p);
+          const valStock = ceilHundredCOP(p.stock * p.costo);
+          return `
+            <tr>
+              <td class="inv-nowrap"><strong>${p.codigo}</strong></td>
+              <td class="inv-product-cell" title="${p.producto}">${p.producto}</td>
+              <td class="inv-nowrap">${p.categoria}</td>
+              <td class="inv-nowrap"><strong>${p.stock}</strong></td>
+              <td class="inv-nowrap">${p.stockMin}</td>
+              <td class="inv-nowrap">${formatCOP(p.costo)}</td>
+              <td class="inv-nowrap"><strong>${formatCOP(p.precio)}</strong></td>
+              <td class="inv-nowrap">${formatCOP(valStock)}</td>
+              <td class="inv-nowrap">${p.nota || "-"}</td>
+              <td class="inv-nowrap">
+                <span class="badge ${status.badgeClass}">
+                  ${iconSvg(status.iconId, "lucide-sm")}<span>${status.label}</span>
+                </span>
+              </td>
+              <td class="inv-nowrap">
+                <div class="inv-actions-cell">
+                  <button class="btn btn-sm" onclick="startEditProduct('${p.codigo}')">
+                    ${iconSvg("ic-edit", "lucide-sm")}<span>EDITAR</span>
+                  </button>
+                  <button class="btn btn-sm" onclick="openLabelModal('${p.codigo}', ${p.precio})">
+                    ${iconSvg("ic-tag", "lucide-sm")}<span>5×3</span>
+                  </button>
+                  <button class="btn btn-sm btn-ghost" onclick="deleteProduct('${p.codigo}')" title="ELIMINAR">
+                    ${iconSvg("ic-trash", "lucide-sm")}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join("")
+        : `<tr><td colspan="11" style="color:var(--text-muted); text-align:center; padding:18px;">NO HAY PRODUCTOS REGISTRADOS.</td></tr>`;
+    }
+
+    function parseRecordDate(rawVal) {
+      if (!rawVal) return null;
+      if (rawVal instanceof Date && !Number.isNaN(rawVal.getTime())) return rawVal;
+
+      const str = String(rawVal).trim();
+      const isoTry = new Date(str);
+      if (!Number.isNaN(isoTry.getTime()) && str.includes("-")) return isoTry;
+
+      const dateMatch = str.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:[^\d]+(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\s*(a\.?\s*m\.?|p\.?\s*m\.?|am|pm))?)?/i);
+      if (dateMatch) {
+        const day = parseInt(dateMatch[1], 10);
+        const month = parseInt(dateMatch[2], 10) - 1;
+        const year = parseInt(dateMatch[3], 10);
+        let hour = dateMatch[4] ? parseInt(dateMatch[4], 10) : 0;
+        const minute = dateMatch[5] ? parseInt(dateMatch[5], 10) : 0;
+        const second = dateMatch[6] ? parseInt(dateMatch[6], 10) : 0;
+        const meridiem = (dateMatch[7] || "").toLowerCase().replace(/\./g, "").replace(/\s+/g, "");
+
+        if (meridiem === "pm" && hour < 12) hour += 12;
+        if (meridiem === "am" && hour === 12) hour = 0;
+
+        const d = new Date(year, month, day, hour, minute, second);
+        if (!Number.isNaN(d.getTime())) return d;
+      }
+
+      return null;
+    }
+
+    function getStartOfWeekMonday(dateObj) {
+      const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+      const dayOfWeek = d.getDay();
+      const diff = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+      d.setDate(d.getDate() + diff);
+      d.setHours(0, 0, 0, 0);
+      return d;
+    }
+
+    function isDateInPeriod(rawDate, period, refDateStr) {
+      if (!period || period === "ALL") return true;
+      const recDate = parseRecordDate(rawDate);
+      if (!recDate) return false;
+
+      const parts = (refDateStr || getBogotaDateISO()).split("-");
+      const ref = new Date(
+        parseInt(parts[0], 10),
+        parseInt(parts[1], 10) - 1,
+        parseInt(parts[2], 10)
+      );
+
+      if (period === "DAY") {
+        return (
+          recDate.getFullYear() === ref.getFullYear() &&
+          recDate.getMonth() === ref.getMonth() &&
+          recDate.getDate() === ref.getDate()
+        );
+      }
+
+      if (period === "WEEK") {
+        const start = getStartOfWeekMonday(ref);
+        const end = new Date(start);
+        end.setDate(start.getDate() + 7);
+        return recDate >= start && recDate < end;
+      }
+
+      if (period === "MONTH") {
+        return (
+          recDate.getFullYear() === ref.getFullYear() &&
+          recDate.getMonth() === ref.getMonth()
+        );
+      }
+
+      if (period === "YEAR") {
+        return recDate.getFullYear() === ref.getFullYear();
+      }
+
+      return true;
+    }
+
+    function getPeriodLabel(period, refDateStr) {
+      const parts = (refDateStr || getBogotaDateISO()).split("-");
+      const ref = new Date(
+        parseInt(parts[0], 10),
+        parseInt(parts[1], 10) - 1,
+        parseInt(parts[2], 10)
+      );
+      if (period === "DAY") {
+        return `DÍA: ${ref.toLocaleDateString("es-CO")}`;
+      }
+      if (period === "WEEK") {
+        const start = getStartOfWeekMonday(ref);
+        const end = new Date(start);
+        end.setDate(start.getDate() + 6);
+        return `SEMANA: ${start.toLocaleDateString("es-CO")} - ${end.toLocaleDateString("es-CO")}`;
+      }
+      if (period === "MONTH") {
+        return `MES: ${ref.toLocaleDateString("es-CO", { month: "long", year: "numeric" }).toUpperCase()}`;
+      }
+      if (period === "YEAR") {
+        return `AÑO: ${ref.getFullYear()}`;
+      }
+      return "TODO EL HISTORIAL";
+    }
+
+    document.querySelectorAll(".btn-reinvest-filter").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.reinvestPeriod = btn.dataset.period;
+        document.querySelectorAll(".btn-reinvest-filter").forEach((b) => {
+          b.classList.toggle("active", b.dataset.period === state.reinvestPeriod);
+        });
+        renderReinvestment();
+      });
+    });
+
+    const reinvestRefDateEl = document.getElementById("reinvestRefDate");
+    reinvestRefDateEl.value = state.reinvestDate;
+    reinvestRefDateEl.addEventListener("change", () => {
+      state.reinvestDate = reinvestRefDateEl.value || getBogotaDateISO();
+      if (state.reinvestPeriod === "ALL") {
+        state.reinvestPeriod = "DAY";
+        document.querySelectorAll(".btn-reinvest-filter").forEach((b) => {
+          b.classList.toggle("active", b.dataset.period === "DAY");
+        });
+      }
+      renderReinvestment();
+    });
+
+    document.getElementById("btnReinvestToday").addEventListener("click", () => {
+      const today = getBogotaDateISO();
+      state.reinvestDate = today;
+      reinvestRefDateEl.value = today;
+      renderReinvestment();
+    });
+
+    function renderReinvestment() {
+      const periodLabel = getPeriodLabel(state.reinvestPeriod, state.reinvestDate);
+      const activeInvoices = state.invoices.filter((f) =>
+        f.ESTADO !== "ANULADA" &&
+        isDateInPeriod(f.FECHA_HORA, state.reinvestPeriod, state.reinvestDate)
+      );
+
+      const ventasTotales = activeInvoices.reduce((acc, f) => acc + ceilHundredCOP(f.TOTAL_PAGADO || 0), 0);
+      const utilidadNeta = activeInvoices.reduce((acc, f) => acc + (Number(f.UTILIDAD_NETA) || 0), 0);
+
+      document.getElementById("kpiVentas").textContent = formatCOP(ventasTotales);
+      document.getElementById("kpiUtilidad").textContent = formatCOP(utilidadNeta);
+      document.getElementById("kpiComprobantesPeriodo").textContent = activeInvoices.length;
+      document.getElementById("kpiPeriodoDetalle").textContent = periodLabel;
+
+      document.getElementById("reinvestPeriodSummary").innerHTML = `
+        <span>${periodLabel}</span>
+        <span>•</span>
+        <span>${activeInvoices.length} COMPROBANTES</span>
+        <span>•</span>
+        <span>GANANCIA: ${formatCOP(utilidadNeta)}</span>
+      `;
+    }
+
+    document.querySelectorAll(".btn-filter").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.historyPeriod = btn.dataset.period;
+        document.querySelectorAll(".btn-filter").forEach((b) => {
+          b.classList.toggle("active", b.dataset.period === state.historyPeriod);
+        });
+        renderHistory();
+      });
+    });
+
+    const historyRefDateEl = document.getElementById("historyRefDate");
+    historyRefDateEl.value = state.historyDate;
+    historyRefDateEl.addEventListener("change", () => {
+      state.historyDate = historyRefDateEl.value || getBogotaDateISO();
+      if (state.historyPeriod === "ALL") {
+        state.historyPeriod = "DAY";
+        document.querySelectorAll(".btn-filter").forEach((b) => {
+          b.classList.toggle("active", b.dataset.period === "DAY");
+        });
+      }
+      renderHistory();
+    });
+
+    document.getElementById("btnHistoryToday").addEventListener("click", () => {
+      const today = getBogotaDateISO();
+      state.historyDate = today;
+      historyRefDateEl.value = today;
+      renderHistory();
+    });
+
+    function renderHistory() {
+      const filteredInvoices = state.invoices.filter((f) =>
+        isDateInPeriod(f.FECHA_HORA, state.historyPeriod, state.historyDate)
+      );
+
+      const invoiceMap = new Map();
+      state.invoices.forEach((f) => {
+        invoiceMap.set(String(f.NRO_FACTURA || ""), f);
+      });
+
+      const filteredSoldItems = state.invoiceDetails
+        .map((d) => {
+          const parentInv = invoiceMap.get(String(d.NRO_FACTURA || ""));
+          const fechaHora = parentInv ? parentInv.FECHA_HORA : "";
+          return { ...d, FECHA_HORA: fechaHora };
+        })
+        .filter((d) => isDateInPeriod(d.FECHA_HORA, state.historyPeriod, state.historyDate));
+
+      const activePeriodSales = filteredInvoices
+        .filter((f) => f.ESTADO !== "ANULADA")
+        .reduce((acc, f) => acc + ceilHundredCOP(f.TOTAL_PAGADO || 0), 0);
+
+      document.getElementById("historyPeriodSummary").innerHTML = `
+        <span>${getPeriodLabel(state.historyPeriod, state.historyDate)}</span>
+        <span>•</span>
+        <span>${filteredInvoices.length} COMPROBANTES</span>
+        <span>•</span>
+        <span>${formatCOP(activePeriodSales)}</span>
+      `;
+
+      const soldBody = document.getElementById("soldItemsTableBody");
+      soldBody.innerHTML = filteredSoldItems.length
+        ? filteredSoldItems.map((it) => `
+          <tr>
+            <td class="inv-nowrap"><strong>${it.NRO_FACTURA}</strong></td>
+            <td class="inv-nowrap">${it.FECHA_HORA || "-"}</td>
+            <td class="inv-nowrap"><strong>${it.CODIGO}</strong></td>
+            <td class="inv-product-cell" title="${it.PRODUCTO}">${it.PRODUCTO}</td>
+            <td class="inv-nowrap"><strong>${it.CANTIDAD}</strong></td>
+            <td class="inv-nowrap">${formatCOP(it.PRECIO_VENTA_UNIT)}</td>
+            <td class="inv-nowrap"><strong>${formatCOP(it.TOTAL_LINEA)}</strong></td>
+            <td class="inv-nowrap"><span class="badge ${it.ESTADO_ITEM === "VENDIDO" ? "badge-ok" : "badge-warn"}">${it.ESTADO_ITEM || "VENDIDO"}</span></td>
+          </tr>
+        `).join("")
+        : `<tr><td colspan="8" style="color:var(--text-muted); text-align:center; padding:18px;">SIN PRODUCTOS VENDIDOS EN ESTE PERÍODO.</td></tr>`;
+
+      const invBody = document.getElementById("invoicesTableBody");
+      invBody.innerHTML = filteredInvoices.length
+        ? filteredInvoices.map((f) => `
+          <tr>
+            <td class="inv-nowrap"><strong>${f.NRO_FACTURA}</strong></td>
+            <td class="inv-nowrap">${f.FECHA_HORA}</td>
+            <td class="inv-nowrap">${f.CLIENTE}</td>
+            <td class="inv-nowrap">${f.GARANTIA ? `<span class="badge badge-ok">${iconSvg("ic-shield", "lucide-sm")}<span>${f.GARANTIA}</span></span>` : "-"}</td>
+            <td class="inv-nowrap">${f.METODO_PAGO}</td>
+            <td class="inv-nowrap"><strong>${formatCOP(f.TOTAL_PAGADO)}</strong></td>
+            <td class="inv-nowrap"><span class="badge ${f.ESTADO === "ACTIVA" ? "badge-ok" : "badge-warn"}">${f.ESTADO}</span></td>
+            <td class="inv-nowrap">
+              <div class="inv-actions-cell">
+                <button class="btn btn-sm" onclick="printInvoice('${f.NRO_FACTURA}')">
+                  ${iconSvg("ic-printer", "lucide-sm")}
+                </button>
+                <button class="btn btn-sm btn-ghost" onclick="openReturnModal('${f.NRO_FACTURA}')">
+                  ${iconSvg("ic-undo", "lucide-sm")}<span>DEV</span>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `).join("")
+        : `<tr><td colspan="8" style="color:var(--text-muted); text-align:center; padding:18px;">SIN COMPROBANTES EN ESTE PERÍODO.</td></tr>`;
+    }
+
+    function renderPrintableInvoice(inv, items) {
+      const garantiaText = (inv.GARANTIA || "").trim();
+      const invoiceCss = `
+        body {
+          padding: 12px;
+        }
+        .doc-receipt {
+          width: 100%;
+          max-width: 760px;
+          margin: 0 auto;
+          color: #0f172a;
+          background: #ffffff;
+          border: 2px solid #0f172a;
+          padding: 14px 18px;
+          font-size: 12px;
+          line-height: 1.35;
+          page-break-inside: avoid;
+          break-inside: avoid;
+        }
+        .doc-top-grid {
+          display: grid;
+          grid-template-columns: 1.25fr 0.85fr;
+          gap: 12px;
+          align-items: start;
+          border-bottom: 2px solid #0f172a;
+          padding-bottom: 8px;
+          margin-bottom: 8px;
+        }
+        .doc-company-row {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+        }
+        .doc-logo {
+          width: 58px;
+          height: 58px;
+          object-fit: contain;
+          border: 1px solid #cbd5e1;
+          border-radius: 6px;
+          padding: 2px;
+          background: #ffffff;
+          flex-shrink: 0;
+        }
+        .doc-company-name {
+          font-size: 17px;
+          font-weight: 900;
+          color: #dc2626;
+          letter-spacing: 0.4px;
+        }
+        .doc-company-meta {
+          font-size: 11px;
+          font-weight: 700;
+          color: #1e293b;
+          margin-top: 2px;
+        }
+        .doc-box-title {
+          border: 2px solid #0f172a;
+          border-radius: 6px;
+          padding: 8px 10px;
+          text-align: center;
+          background: #f8fafc;
+        }
+        .doc-box-heading {
+          font-size: 13px;
+          font-weight: 900;
+          color: #0f172a;
+        }
+        .doc-box-num {
+          font-size: 15px;
+          font-weight: 900;
+          color: #dc2626;
+          margin-top: 2px;
+        }
+        .doc-client-grid {
+          display: grid;
+          grid-template-columns: 1.2fr 0.8fr;
+          gap: 4px 14px;
+          font-size: 11.5px;
+          margin-bottom: 8px;
+          padding-bottom: 8px;
+          border-bottom: 1.5px solid #0f172a;
+        }
+        .doc-client-line {
+          display: flex;
+          gap: 6px;
+        }
+        .doc-client-label {
+          font-weight: 800;
+          color: #0f172a;
+          white-space: nowrap;
+        }
+        .doc-table {
+          width: 100%;
+          border-collapse: collapse;
+          margin-bottom: 8px;
+        }
+        .doc-table th {
+          background: #e2e8f0;
+          color: #0f172a;
+          border: 1px solid #0f172a;
+          padding: 5px 7px;
+          font-size: 11px;
+          font-weight: 900;
+          text-align: left;
+        }
+        .doc-table td {
+          border: 1px solid #0f172a;
+          padding: 5px 7px;
+          font-size: 11px;
+          color: #0f172a;
+          font-weight: 600;
+        }
+        .doc-bottom-grid {
+          display: grid;
+          grid-template-columns: 1.15fr 0.85fr;
+          gap: 12px;
+          align-items: start;
+        }
+        .doc-notes-box {
+          border: 1px solid #0f172a;
+          border-radius: 4px;
+          padding: 7px 9px;
+          font-size: 11px;
+          min-height: 60px;
+        }
+        .doc-totals-table {
+          width: 100%;
+          border-collapse: collapse;
+        }
+        .doc-totals-table td {
+          border: 1px solid #0f172a;
+          padding: 4px 8px;
+          font-size: 11.5px;
+          font-weight: 800;
+          color: #0f172a;
+        }
+        .doc-totals-table tr.doc-grand-total td {
+          background: #eff6ff;
+          font-size: 13.5px;
+          font-weight: 900;
+        }
+        .doc-footer {
+          margin-top: 8px;
+          padding-top: 6px;
+          border-top: 1px dashed #64748b;
+          text-align: center;
+          font-size: 10.5px;
+          font-weight: 700;
+          color: #334155;
+        }
+      `;
+
+      const invoiceHtml = `
+        <div class="doc-receipt">
+          <div class="doc-top-grid">
+            <div class="doc-company-row">
+              <img
+                src="${LOGO_PRIMARY_URL}"
+                alt="${BUSINESS_NAME}"
+                class="doc-logo"
+                onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${LOGO_FALLBACK_URL}';}else{this.style.display='none';}"
+              />
+              <div>
+                <div class="doc-company-name">${BUSINESS_NAME}</div>
+                <div class="doc-company-meta">TEL: ${BUSINESS_PHONE} • ${BUSINESS_EMAIL}</div>
+                <div class="doc-company-meta">${BUSINESS_ADDRESS} • MEDELLÍN - ANTIOQUIA</div>
+              </div>
+            </div>
+            <div class="doc-box-title">
+              <div class="doc-box-heading">COMPROBANTE DE VENTA</div>
+              <div class="doc-box-num">N° ${inv.NRO_FACTURA}</div>
+            </div>
+          </div>
+
+          <div class="doc-client-grid">
+            <div class="doc-client-line"><span class="doc-client-label">CLIENTE:</span><span>${inv.CLIENTE || "CLIENTE MOSTRADOR"}</span></div>
+            <div class="doc-client-line"><span class="doc-client-label">FECHA:</span><span>${inv.FECHA_HORA}</span></div>
+            <div class="doc-client-line"><span class="doc-client-label">NIT / CC:</span><span>${inv.NIT_CC || "-"}</span></div>
+            <div class="doc-client-line"><span class="doc-client-label">PAGO:</span><span>${inv.METODO_PAGO || "EFECTIVO"}</span></div>
+            <div class="doc-client-line"><span class="doc-client-label">TELÉFONO:</span><span>${inv.TELEFONO || "-"}</span></div>
+            <div class="doc-client-line"><span class="doc-client-label">CORREO / DIR:</span><span>${inv.CORREO_DIRECCION || "-"}</span></div>
+          </div>
+
+          <table class="doc-table">
+            <thead>
+              <tr>
+                <th style="width: 72px; text-align: center;">CANTIDAD</th>
+                <th style="width: 105px;">CÓDIGO</th>
+                <th>DESCRIPCIÓN</th>
+                <th style="width: 115px; text-align: right;">P. UNITARIO</th>
+                <th style="width: 120px; text-align: right;">VALOR DE VENTA</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${items.map((it) => `
+                <tr>
+                  <td style="text-align: center; font-weight: 800;">${it.CANTIDAD}</td>
+                  <td><strong>${it.CODIGO}</strong></td>
+                  <td>${it.PRODUCTO}</td>
+                  <td style="text-align: right;">${formatCOP(it.PRECIO_VENTA_UNIT)}</td>
+                  <td style="text-align: right; font-weight: 800;">${formatCOP(it.TOTAL_LINEA)}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+
+          <div class="doc-bottom-grid">
+            <div class="doc-notes-box">
+              <div style="font-weight: 900; margin-bottom: 4px;">OBSERVACIONES Y GARANTÍA:</div>
+              <div>${garantiaText ? `GARANTÍA: ${garantiaText}` : "SUJETO A CONDICIONES DE ENTREGA EN TIENDA."}</div>
+              <div style="margin-top: 6px; color: #334155;">CONTACTO: ${BUSINESS_PHONE} • ${BUSINESS_EMAIL}</div>
+            </div>
+
+            <table class="doc-totals-table">
+              <tr>
+                <td>SUBTOTAL</td>
+                <td style="text-align: right;">${formatCOP(inv.SUBTOTAL)}</td>
+              </tr>
+              <tr>
+                <td>DESCUENTO</td>
+                <td style="text-align: right;">${formatCOP(inv.DESCUENTO)}</td>
+              </tr>
+              <tr class="doc-grand-total">
+                <td>TOTAL</td>
+                <td style="text-align: right;">${formatCOP(inv.TOTAL_PAGADO)}</td>
+              </tr>
+            </table>
+          </div>
+
+          <div class="doc-footer">
+            ${BUSINESS_NAME} • ${BUSINESS_ADDRESS} • TEL: ${BUSINESS_PHONE} • ¡GRACIAS POR SU COMPRA!
+          </div>
+        </div>
+      `;
+
+      openCleanPrintWindow("COMPROBANTE " + inv.NRO_FACTURA, invoiceHtml, invoiceCss);
+    }
+
+    function printInvoice(nroFactura) {
+      const inv = state.invoices.find((f) => f.NRO_FACTURA === nroFactura);
+      if (!inv) return;
+      const items = state.invoiceDetails.filter((d) => d.NRO_FACTURA === nroFactura);
+      renderPrintableInvoice(inv, items);
+    }
+
+    function openReturnModal(nroFactura) {
+      currentReturnInvoice = nroFactura;
+      document.getElementById("retInvoiceNum").textContent = nroFactura;
+      const items = state.invoiceDetails.filter((d) => d.NRO_FACTURA === nroFactura && d.ESTADO_ITEM === "VENDIDO");
+      document.getElementById("retItemsList").innerHTML = items.length
+        ? items.map((it, idx) => `
+          <label style="display:flex; align-items:center; gap:8px; padding:6px 0; font-size:14px;">
+            <input type="checkbox" class="ret-item-chk" data-idx="${idx}" checked />
+            <span><strong>${it.CODIGO}</strong> - ${it.PRODUCTO} (${it.CANTIDAD} | ${formatCOP(it.TOTAL_LINEA)})</span>
+          </label>
+        `).join("")
+        : '<p style="font-size:14px; color:var(--text-muted);">SIN ÍTEMS DISPONIBLES.</p>';
+
+      document.getElementById("returnModal").classList.add("open");
+    }
+
+    document.getElementById("btnCloseReturnModal").addEventListener("click", () => {
+      document.getElementById("returnModal").classList.remove("open");
+    });
+
+    document.getElementById("btnConfirmReturn").addEventListener("click", async () => {
+      if (!currentReturnInvoice) return;
+      const retType = document.getElementById("retType").value;
+      const reason = (document.getElementById("retReason").value.trim() || retType).toUpperCase();
+
+      const checked = Array.from(document.querySelectorAll(".ret-item-chk:checked"));
+      if (checked.length === 0) {
+        showToast("SELECCIONA UN ÍTEM");
+        return;
+      }
+
+      const invoiceItems = state.invoiceDetails.filter((d) => d.NRO_FACTURA === currentReturnInvoice && d.ESTADO_ITEM === "VENDIDO");
+      let refundedAmount = 0;
+      let refundedProfit = 0;
+
+      checked.forEach((chk) => {
+        const idx = parseInt(chk.dataset.idx, 10);
+        const det = invoiceItems[idx];
+        if (!det) return;
+
+        det.ESTADO_ITEM = "DEVUELTO";
+        const prod = state.inventory.find((p) => p.codigo === det.CODIGO);
+
+        if (retType === "REINGRESO") {
+          if (prod) prod.stock += det.CANTIDAD;
+          refundedAmount += det.TOTAL_LINEA;
+          refundedProfit += det.UTILIDAD_LINEA;
+        } else if (retType === "CAMBIO") {
+          if (prod) prod.stock = Math.max(0, prod.stock - det.CANTIDAD);
+        } else if (retType === "GARANTIA") {
+          refundedAmount += det.TOTAL_LINEA;
+          refundedProfit += det.TOTAL_LINEA;
+        }
+      });
+
+      const inv = state.invoices.find((f) => f.NRO_FACTURA === currentReturnInvoice);
+      if (inv) {
+        inv.ESTADO = "DEVOLUCIÓN PARCIAL";
+        if (retType !== "CAMBIO") {
+          inv.TOTAL_PAGADO = Math.max(0, (Number(inv.TOTAL_PAGADO) || 0) - refundedAmount);
+          inv.UTILIDAD_NETA = (Number(inv.UTILIDAD_NETA) || 0) - refundedProfit;
+        }
+      }
+
+      await apiRequest({
+        action: "processReturn",
+        invoiceNumber: currentReturnInvoice,
+        returnType: retType,
+        reason,
+        inventory: state.inventory,
+        invoices: state.invoices,
+        invoiceDetails: state.invoiceDetails
+      });
+
+      document.getElementById("returnModal").classList.remove("open");
+      document.getElementById("retReason").value = "";
+      renderAll();
+      showToast("DEVOLUCIÓN GUARDADA");
+    });
+
+    function startCameraScanner(elementId, onDetected, stopBtnId, boxId) {
+      const box = document.getElementById(boxId);
+      box.classList.add("active");
+      const scanner = new Html5Qrcode(elementId);
+      scanner.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: { width: 240, height: 140 } },
+        (decodedText) => {
+          const code = decodedText.trim().toUpperCase();
+          onDetected(code);
+          scanner.stop().then(() => {
+            scanner.clear();
+            box.classList.remove("active");
+          }).catch(() => {});
+        },
+        () => {}
+      ).catch(() => {
+        showToast("CÁMARA NO DISPONIBLE");
+      });
+
+      document.getElementById(stopBtnId).onclick = () => {
+        scanner.stop().then(() => {
+          scanner.clear();
+          box.classList.remove("active");
+        }).catch(() => box.classList.remove("active"));
+      };
+      return scanner;
+    }
+
+    document.getElementById("btnToggleSellScanner").addEventListener("click", () => {
+      sellScanner = startCameraScanner("sellQrReader", (code) => {
+        addToCart(code);
+      }, "btnStopSellScanner", "sellScannerBox");
+    });
+
+    document.getElementById("btnToggleSurtirScanner").addEventListener("click", () => {
+      surtirScanner = startCameraScanner("surtirQrReader", (code) => {
+        clearPrintedTicketFlag();
+        document.getElementById("surCodigo").value = code;
+        checkDuplicateProductCode();
+        showToast("CÓDIGO: " + code);
+      }, "btnStopSurtirScanner", "surtirScannerBox");
+    });
+
+    document.getElementById("btnSync").addEventListener("click", syncFromSheet);
+
+    function renderAll() {
+      computeNextInvoiceNumber();
+      renderSellQuickList();
+      renderCart();
+      renderInventory();
+      renderReinvestment();
+      renderHistory();
+      updateWarrantyChip();
+    }
+
+    updateSuggestedPrice();
+    renderAll();
+    syncFromSheet();
+  </script>
+</body>
+</html>
