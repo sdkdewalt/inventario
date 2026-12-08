@@ -1444,7 +1444,7 @@
           </div>
           <div class="field">
             <label>CATEGORÍA</label>
-            <input type="text" id="surCategoria" value="REPUESTOS" placeholder="CATEGORÍA" autocomplete="off" />
+            <input type="text" id="surCategoria" placeholder="CATEGORÍA" autocomplete="off" />
             <div class="suggest-menu" id="suggestCategoriaMenu"></div>
           </div>
           <div class="field">
@@ -1848,11 +1848,11 @@
       try {
         const raw = JSON.parse(localStorage.getItem(SUGGEST_STORAGE_KEY) || "{}");
         return {
-          categories: Array.isArray(raw.categories) ? raw.categories.map((s) => String(s).toUpperCase()) : ["REPUESTOS"],
+          categories: Array.isArray(raw.categories) ? raw.categories.map((s) => String(s).toUpperCase()) : [],
           notes: Array.isArray(raw.notes) ? raw.notes.map((s) => String(s).toUpperCase()) : []
         };
       } catch {
-        return { categories: ["REPUESTOS"], notes: [] };
+        return { categories: [], notes: [] };
       }
     }
 
@@ -2103,6 +2103,14 @@
       document.getElementById("confirmModal").classList.add("open");
     }
 
+    async function triggerConfirmOk() {
+      const fn = pendingConfirmAction;
+      pendingConfirmAction = null;
+      pendingConfirmCancelAction = null;
+      document.getElementById("confirmModal").classList.remove("open");
+      if (typeof fn === "function") await fn();
+    }
+
     function closeConfirmModal(runCancel = false) {
       const cancelFn = pendingConfirmCancelAction;
       pendingConfirmAction = null;
@@ -2114,13 +2122,45 @@
     }
 
     document.getElementById("btnConfirmCancel").addEventListener("click", () => closeConfirmModal(true));
-    document.getElementById("btnConfirmOk").addEventListener("click", async () => {
-      const fn = pendingConfirmAction;
-      pendingConfirmAction = null;
-      pendingConfirmCancelAction = null;
-      document.getElementById("confirmModal").classList.remove("open");
-      if (typeof fn === "function") await fn();
-    });
+    document.getElementById("btnConfirmOk").addEventListener("click", triggerConfirmOk);
+
+    function closeLabelModal() {
+      document.getElementById("labelModal").classList.remove("open");
+      if (document.getElementById("view-inventario").classList.contains("active")) {
+        clearInventorySearch();
+        renderInventory();
+        setTimeout(() => document.getElementById("invSearchInput").focus(), 60);
+      }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      const confirmBackdrop = document.getElementById("confirmModal");
+      if (confirmBackdrop && confirmBackdrop.classList.contains("open")) {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          e.stopPropagation();
+          closeConfirmModal(true);
+        } else if (e.key === "Enter") {
+          e.preventDefault();
+          e.stopPropagation();
+          triggerConfirmOk();
+        }
+        return;
+      }
+
+      const labelBackdrop = document.getElementById("labelModal");
+      if (labelBackdrop && labelBackdrop.classList.contains("open")) {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          e.stopPropagation();
+          closeLabelModal();
+        } else if (e.key === "Enter") {
+          e.preventDefault();
+          e.stopPropagation();
+          document.getElementById("btnPrintLabel5x3").click();
+        }
+      }
+    }, true);
 
     function clearInventorySearch() {
       const invInput = document.getElementById("invSearchInput");
@@ -2687,6 +2727,7 @@
     });
 
     function resetSurtirDefaults() {
+      document.getElementById("surCategoria").value = "";
       document.getElementById("surCantidad").value = "1";
       document.getElementById("surStockMin").value = "1";
       document.getElementById("surMargenPct").value = "30";
@@ -2761,7 +2802,9 @@
       const precio = ceilHundredCOP(parseMoneyInput(document.getElementById("surPrecio").value));
       const nota = (document.getElementById("surNota").value.trim() || "").toUpperCase();
 
-      rememberSuggestion("categoria", categoria);
+      if (document.getElementById("surCategoria").value.trim()) {
+        rememberSuggestion("categoria", categoria);
+      }
       if (nota) rememberSuggestion("nota", nota);
 
       if (state.editingOriginalCode) {
@@ -3032,14 +3075,7 @@
     document.getElementById("btnRefreshBarcode").addEventListener("click", renderBarcodePreview);
     document.getElementById("lblCodeInput").addEventListener("input", renderBarcodePreview);
 
-    document.getElementById("btnCloseLabelModal").addEventListener("click", () => {
-      document.getElementById("labelModal").classList.remove("open");
-      if (document.getElementById("view-inventario").classList.contains("active")) {
-        clearInventorySearch();
-        renderInventory();
-        setTimeout(() => document.getElementById("invSearchInput").focus(), 60);
-      }
-    });
+    document.getElementById("btnCloseLabelModal").addEventListener("click", closeLabelModal);
 
     document.getElementById("btnPrintLabel5x3").addEventListener("click", () => {
       renderBarcodePreview();
